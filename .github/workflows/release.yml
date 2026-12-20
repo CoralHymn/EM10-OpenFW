@@ -56,7 +56,7 @@ jobs:
 
       - name: Read release version
         id: version
-        run: python -c "import json; print(json.load(open('build/manifest.json'))['version'])" >> "$GITHUB_OUTPUT"
+        run: echo "version=$(python -c "import json; print(json.load(open('build/manifest.json'))['version'])")" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub pre-release
         uses: softprops/action-gh-release@v3
