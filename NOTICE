@@ -1,0 +1,6 @@
+EM10-OpenFW
+
+本项目的原创代码与文档采用 Apache-2.0 许可。
+
+目标设备为 Olympus OM-D E-M10 Mark I，机身代码 E113，原厂固件基线 1.4。
+原厂固件、Mask ROM、stage1、stage2、设备转储和原厂资源不属于本项目发布内容。

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# 构建产物
+build/
+dist/
+release/
+*.efw
+*.elf
+*.bin
+*.map
+*.o
+*.a
+
+# 本地环境
+.env
+.venv/
+venv/
+
+# 原厂材料只允许放在仓库外
+stock/
+dumps/
+disassembly/
