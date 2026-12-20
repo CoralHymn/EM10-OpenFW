@@ -49,8 +49,8 @@ halt
 
 ```bash
 python tools/verify.py
-python tools/audit.py
-python tools/release.py
+python tools/audit.py --tag v0.0.1-dev
+python tools/release.py --tag v0.0.1-dev
 ```
 
 - 联调输出必须与预期逐字节一致

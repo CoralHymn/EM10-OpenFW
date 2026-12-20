@@ -133,7 +133,9 @@ def _to_protocol_segment(segment) -> Segment:
     )
 
 
-def build(clean: bool = True, prefix: str = DEFAULT_PREFIX) -> dict[str, object]:
+def build(clean: bool = True, prefix: str | None = None) -> dict[str, object]:
+    if prefix is None:
+        prefix = os.environ.get("MN10300_PREFIX", DEFAULT_PREFIX)
     toolchain = _check_toolchain(prefix)
     _run(_make_command(clean))
 

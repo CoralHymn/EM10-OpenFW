@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential curl xz-utils bison flex gawk texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev zlib1g-dev git ca-certificates
+
+      - name: Cache MN103S toolchain
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/mn10300
+          key: mn10300-gcc14.3.0-binutils2.45-${{ runner.os }}-${{ hashFiles('tools/ci/install-toolchain.sh') }}
+
+      - name: Build MN103S toolchain
+        run: bash tools/ci/install-toolchain.sh "${{ runner.temp }}/mn10300"
+
+      - name: Set toolchain prefix
+        run: echo "MN10300_PREFIX=${{ runner.temp }}/mn10300/bin/mn10300-elf-" >> "$GITHUB_ENV"
+
+      - name: Unit tests
+        run: python tools/test.py
+
+      - name: Build and verify firmware
+        run: python tools/verify.py
+
+      - name: Audit release
+        run: python tools/audit.py --tag "$GITHUB_REF_NAME"
+
+      - name: Package release
+        run: python tools/release.py --tag "$GITHUB_REF_NAME"
+
+      - name: Read release version
+        id: version
+        run: python -c "import json; print(json.load(open('build/manifest.json'))['version'])" >> "$GITHUB_OUTPUT"
+
+      - name: Create GitHub pre-release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ${{ github.ref_name }}
+          body_path: release/${{ steps.version.outputs.version }}/RELEASE_NOTES.md
+          draft: false
+          prerelease: true
+          make_latest: false
+          generate_release_notes: false
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          files: release/${{ steps.version.outputs.version }}/*

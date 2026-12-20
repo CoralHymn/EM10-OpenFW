@@ -1,0 +1,45 @@
+v*:
+  tag_push:
+    - name: release
+      runner:
+        cpus: 4
+      docker:
+        image: ubuntu:24.04
+      env:
+        DEBIAN_FRONTEND: noninteractive
+        MN10300_PREFIX: /opt/mn10300/bin/mn10300-elf-
+      stages:
+        - name: install dependencies
+          script: |
+            apt-get update
+            apt-get install -y build-essential curl xz-utils bison flex gawk texinfo libgmp-dev libmpfr-dev libmpc-dev libisl-dev zlib1g-dev git ca-certificates python3 make
+
+        - name: build toolchain
+          script: bash tools/ci/install-toolchain.sh /opt/mn10300
+
+        - name: unit tests
+          script: python3 tools/test.py
+
+        - name: build and verify firmware
+          script: python3 tools/verify.py
+
+        - name: audit release
+          script: python3 tools/audit.py --tag "$CNB_BRANCH"
+
+        - name: package release
+          script: python3 tools/release.py --tag "$CNB_BRANCH"
+
+        - name: create cnb pre-release
+          type: git:release
+          options:
+            title: $CNB_BRANCH
+            descriptionFromFile: build/RELEASE_NOTES.md
+            preRelease: true
+            latest: false
+
+        - name: upload release assets
+          image: cnbcool/attachments:latest
+          settings:
+            attachments:
+              - "release/*/*"
+            ttl: 0

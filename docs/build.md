@@ -13,7 +13,16 @@
 /mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-
 ```
 
-可通过 `--prefix` 或环境变量 `MN10300_PREFIX` 指定其他路径。当前命令行默认值优先，后续版本会读取环境变量。
+可通过 `--prefix` 或环境变量 `MN10300_PREFIX` 指定其他路径。命令行参数优先于环境变量。
+
+CI 使用 `tools/ci/install-toolchain.sh` 从 GNU 官方源码构建固定版本工具链，不依赖本机路径。
+
+本地也可以独立构建工具链：
+
+```bash
+bash tools/ci/install-toolchain.sh /opt/mn10300
+export MN10300_PREFIX=/opt/mn10300/bin/mn10300-elf-
+```
 
 ## 命令
 

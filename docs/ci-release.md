@@ -1,0 +1,58 @@
+# CI 自动发布
+
+## 触发条件
+
+GitHub 与 CNB 都在推送 `v*` 标签时触发发布流程。
+
+两个平台独立创建 Release，互不同步，均设置为 Pre-release。
+
+## 发布流程
+
+1. 安装构建依赖
+2. 从 GNU 官方源码构建 MN103S 工具链
+3. 运行单元测试
+4. 交叉编译并验证固件
+5. 审计标签版本、ISA 和仓库内容
+6. 生成本地发布包
+7. 创建 Pre-release 并上传附件
+
+## 工具链
+
+CI 固定构建：
+
+- GNU Binutils 2.45
+- MN10300 GCC 14.3.0
+
+源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 在任务容器内构建。
+
+## 发布附件
+
+- `firmware.efw`
+- `firmware.elf`
+- `firmware.map`
+- `manifest.json`
+- `verification.json`
+- `audit.json`
+- `release-manifest.json`
+- `RELEASE_NOTES.md`
+- `SHA256SUMS`
+- 源码 ZIP
+- `LICENSE`
+- `NOTICE`
+
+## 权限
+
+GitHub 工作流需要 `contents: write`，用于创建 Release 和上传附件。
+
+CNB 使用内置 `git:release` 和 `cnbcool/attachments`，需要当前账号具有目标仓库的标签与发布权限。
+
+## 本地复现
+
+```bash
+python tools/test.py
+python tools/verify.py
+python tools/audit.py --tag v0.0.1-dev
+python tools/release.py --tag v0.0.1-dev
+```
+
+标签必须去掉前缀 `v` 后与 `build/manifest.json` 的版本一致。

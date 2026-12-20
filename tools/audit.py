@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -26,12 +27,15 @@ REQUIRED_FILES = (
     "LICENSE",
     "NOTICE",
     "README.md",
+    ".cnb.yml",
+    ".github/workflows/release.yml",
     "docs/README.md",
     "docs/protocol-emfw.md",
     "docs/verification.md",
     "emulator/em10emu.py",
     "firmware/src/main.c",
     "protocol/emfw.py",
+    "tools/ci/install-toolchain.sh",
 )
 
 
@@ -51,7 +55,7 @@ def _git_files() -> list[str]:
     return [item.decode("utf-8") for item in result.stdout.split(b"\0") if item]
 
 
-def audit() -> dict[str, object]:
+def audit(expected_version: str | None = None) -> dict[str, object]:
     problems: list[str] = []
     files = _git_files()
     for name in files:
@@ -80,8 +84,10 @@ def audit() -> dict[str, object]:
     else:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         image_path = ROOT / "build" / "firmware.efw"
-        if manifest.get("version") != "0.0.1-dev":
-            problems.append("构建版本不是 0.0.1-dev")
+        if expected_version is not None and manifest.get("version") != expected_version:
+            problems.append(f"构建版本不是 {expected_version}")
+        elif not isinstance(manifest.get("version"), str) or not manifest.get("version"):
+            problems.append("构建版本为空")
         if manifest.get("protocol") != "EMFW/1":
             problems.append("构建协议不是 EMFW/1")
         if manifest.get("isa_audit") != "pass":
@@ -118,8 +124,12 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="检查仓库发布条件")
+    parser.add_argument("--tag", help="预期发布标签，例如 v0.0.1-dev")
+    args = parser.parse_args()
+    expected_version = args.tag.removeprefix("v") if args.tag else None
     try:
-        report = audit()
+        report = audit(expected_version=expected_version)
     except (AuditError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"审计失败：{error}", file=sys.stderr)
         return 1

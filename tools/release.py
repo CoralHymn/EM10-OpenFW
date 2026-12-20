@@ -1,7 +1,8 @@
-"""生成本地 0.0.1-dev 发布包。"""
+"""生成本地发布包。"""
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -14,8 +15,6 @@ sys.path.insert(0, str(ROOT))
 
 from tools.audit import AuditError, audit
 from tools.verify import verify
-
-VERSION = "0.0.1-dev"
 
 
 class ReleaseError(RuntimeError):
@@ -36,29 +35,45 @@ def _git_output(arguments: list[str]) -> str:
     return result.stdout.strip()
 
 
-def release() -> Path:
+def release(expected_tag: str | None = None) -> Path:
     if _git_output(["status", "--porcelain"]):
         raise ReleaseError("工作区必须干净后才能生成发布包")
     verification = verify()
-    audit_report = audit()
-    commit = _git_output(["rev-parse", "HEAD"])
+    build_manifest = json.loads((ROOT / "build" / "manifest.json").read_text(encoding="utf-8"))
+    version = build_manifest.get("version")
+    if not isinstance(version, str) or not version:
+        raise ReleaseError("构建清单缺少版本")
+    if expected_tag is not None and expected_tag.removeprefix("v") != version:
+        raise ReleaseError(f"标签 {expected_tag} 与构建版本 {version} 不一致")
 
-    output = ROOT / "release" / VERSION
+    audit_report = audit(expected_version=version)
+    commit = _git_output(["rev-parse", "HEAD"])
+    tag = expected_tag or f"v{version}"
+
+    output = ROOT / "release" / version
     if output.exists():
         shutil.rmtree(output)
     output.mkdir(parents=True)
 
-    for name in ("firmware.efw", "firmware.elf", "firmware.map", "manifest.json", "verification.json", "audit.json"):
+    names = (
+        "firmware.efw",
+        "firmware.elf",
+        "firmware.map",
+        "manifest.json",
+        "verification.json",
+        "audit.json",
+    )
+    for name in names:
         shutil.copy2(ROOT / "build" / name, output / name)
     shutil.copy2(ROOT / "LICENSE", output / "LICENSE")
     shutil.copy2(ROOT / "NOTICE", output / "NOTICE")
 
-    archive = output / f"em10-openfw-{VERSION}-source.zip"
+    archive = output / f"em10-openfw-{version}-source.zip"
     _git_output(["archive", "--format=zip", f"--output={archive}", "HEAD"])
 
     notes = (
-        "# EM10-OpenFW 0.0.1-dev\n\n"
-        "首个模拟器开发版。\n\n"
+        f"# EM10-OpenFW {version}\n\n"
+        "非正式开发版。\n\n"
         "## 已验证\n\n"
         "- EMFW/1 镜像封装、CRC32 和边界检查\n"
         "- MN103S 基础整数指令、栈帧、UART、轮询定时器和停机\n"
@@ -70,8 +85,10 @@ def release() -> Path:
         "- 不包含原厂固件、资源、转储或反汇编正文\n"
     )
     (output / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
+    (ROOT / "build" / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
 
     manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    manifest["tag"] = tag
     manifest["commit"] = commit
     manifest["verification"] = verification
     manifest["audit"] = audit_report
@@ -94,8 +111,11 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="生成 EM10-OpenFW 发布包")
+    parser.add_argument("--tag", help="预期发布标签，例如 v0.0.1-dev")
+    args = parser.parse_args()
     try:
-        output = release()
+        output = release(expected_tag=args.tag)
     except (ReleaseError, AuditError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"发布失败：{error}", file=sys.stderr)
         return 1
