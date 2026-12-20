@@ -28,6 +28,7 @@ REQUIRED_FILES = (
     "NOTICE",
     "README.md",
     ".cnb.yml",
+    ".github/workflows/ci.yml",
     ".github/workflows/release.yml",
     "docs/README.md",
     "docs/protocol-emfw.md",
