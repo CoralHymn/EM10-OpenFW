@@ -21,13 +21,13 @@ static int integer_selftest(void)
     volatile uint32_t left = 0x12345678u;
     volatile uint32_t right = 0x0F0F0F0Fu;
 
-    if ((left ^ right) != 0x1D3B5A77u) {
+    if ((left ^ right) != 0x1D3B5977u) {
         return 1;
     }
-    if ((left + right) != 0x21446587u) {
+    if ((left + right) != 0x21436587u) {
         return 2;
     }
-    if ((left - right) != 0x03256669u) {
+    if ((left - right) != 0x03254769u) {
         return 3;
     }
     return 0;
