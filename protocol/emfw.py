@@ -48,8 +48,8 @@ class Segment:
             raise ImageFormatError("memsz 小于 filesz")
         if self.flags & ~(SEG_READ | SEG_WRITE | SEG_EXECUTE):
             raise ImageFormatError("段标志包含未知位")
-        if not self.data:
-            raise ImageFormatError("0.0.1-dev 不接受空段")
+        if not self.data and self.memsz == 0:
+            raise ImageFormatError("空段必须声明非零 memsz")
 
 
 @dataclass(frozen=True)
@@ -193,7 +193,7 @@ def parse_image(data: bytes) -> FirmwareImage:
             raise ImageFormatError(f"段 {index} 保留字段必须为零")
         if seg_flags & ~(SEG_READ | SEG_WRITE | SEG_EXECUTE):
             raise ImageFormatError(f"段 {index} 标志错误")
-        if filesz == 0 or filesz > memsz:
+        if filesz > memsz or memsz == 0:
             raise ImageFormatError(f"段 {index} 长度错误")
         if vaddr & 3:
             raise ImageFormatError(f"段 {index} 起始地址未按 4 字节对齐")

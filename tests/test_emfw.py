@@ -87,6 +87,17 @@ class EmfwTests(unittest.TestCase):
                 with self.assertRaises(ImageFormatError):
                     parse_image(bytes(broken))
 
+    def test_zero_fill_segment(self) -> None:
+        zero_fill = Segment(
+            vaddr=0x7D992000,
+            data=b"",
+            memsz=0x1000,
+            flags=SEG_READ | SEG_WRITE,
+        )
+        parsed = parse_image(pack_image(self.segment.vaddr, [self.segment, zero_fill]))
+        self.assertEqual(parsed.segments[1].data, b"")
+        self.assertEqual(parsed.segments[1].memsz, 0x1000)
+
     def test_rejects_overlap(self) -> None:
         second = Segment(
             vaddr=self.segment.vaddr + 16,
