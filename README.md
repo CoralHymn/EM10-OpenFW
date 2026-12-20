@@ -28,6 +28,7 @@
 ```bash
 python tools/build.py
 python tools/test.py
+python tools/verify.py
 python emulator/em10emu.py build/firmware.efw
 ```
 

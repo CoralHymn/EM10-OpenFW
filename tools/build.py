@@ -49,11 +49,15 @@ def _run(command: list[str]) -> None:
         raise BuildError(f"命令失败，退出码 {result.returncode}")
 
 
-def _toolchain_command(arguments: list[str], prefix: str) -> list[str]:
+def _tool_command(tool: str, arguments: list[str], prefix: str) -> list[str]:
     if os.name == "nt":
-        script = " ".join(shlex.quote(item) for item in [prefix + "gcc", *arguments])
+        script = " ".join(shlex.quote(item) for item in [prefix + tool, *arguments])
         return ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", script]
-    return [prefix + "gcc", *arguments]
+    return [prefix + tool, *arguments]
+
+
+def _toolchain_command(arguments: list[str], prefix: str) -> list[str]:
+    return _tool_command("gcc", arguments, prefix)
 
 
 def _check_toolchain(prefix: str) -> dict[str, str]:
@@ -94,6 +98,27 @@ def _make_command(clean: bool) -> list[str]:
     return ["bash", "-lc", command]
 
 
+def _check_isa(elf_path: Path, prefix: str) -> str:
+    elf_argument = _wsl_path(elf_path) if os.name == "nt" else str(elf_path)
+    outputs: list[str] = []
+    for machine in ("mn10300", "am33-2"):
+        result = subprocess.run(
+            _tool_command("objdump", ["-d", "-m", machine, elf_argument], prefix),
+            cwd=ROOT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise BuildError(f"objdump {machine} 执行失败")
+        outputs.append(result.stdout)
+    if outputs[0] != outputs[1]:
+        raise BuildError("检测到 AM33 扩展指令或反汇编差异")
+    return "pass"
+
+
 def _to_protocol_segment(segment) -> Segment:
     flags = SEG_READ
     if segment.flags & PF_W:
@@ -119,6 +144,7 @@ def build(clean: bool = True, prefix: str = DEFAULT_PREFIX) -> dict[str, object]
         raise BuildError("交叉编译未生成预期产物")
 
     elf = parse_elf(elf_path.read_bytes())
+    isa_audit = _check_isa(elf_path, prefix)
     image = pack_image(
         elf.entry,
         [_to_protocol_segment(segment) for segment in elf.segments],
@@ -138,6 +164,7 @@ def build(clean: bool = True, prefix: str = DEFAULT_PREFIX) -> dict[str, object]
         "image_sha256": hashlib.sha256(image).hexdigest(),
         "elf_sha256": hashlib.sha256(elf.raw).hexdigest(),
         "toolchain": toolchain,
+        "isa_audit": isa_audit,
     }
     (output / "manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",

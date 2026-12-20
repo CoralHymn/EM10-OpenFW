@@ -20,6 +20,7 @@
 ```bash
 python tools/build.py
 python tools/test.py
+python tools/verify.py
 ```
 
 构建流程：
@@ -28,7 +29,8 @@ python tools/test.py
 2. 调用 `firmware/Makefile`
 3. 解析 MN10300 ELF32 可加载段
 4. 生成 `EMFW/1` 镜像
-5. 输出 SHA-256 和构建清单
+5. 审计 MN10300 与 AM33 反汇编差异，拒绝扩展指令
+6. 输出 SHA-256 和构建清单
 
 ## 产物
 
