@@ -23,7 +23,9 @@ CI 固定构建：
 - GNU Binutils 2.45
 - MN10300 GCC 14.3.0
 
-源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 在任务容器内构建。
+源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 使用 `docker.volumes` 节点缓存。缓存命中时直接复用工具链，缓存缺失时自动重新构建。
+
+CNB 节点缓存不保证跨节点命中。如果需要所有节点共享同一份工具链，可以后续改为 `docker:cache` 缓存镜像。
 
 ## 发布附件
 

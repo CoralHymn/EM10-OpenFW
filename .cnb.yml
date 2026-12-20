@@ -5,6 +5,8 @@ v*:
         cpus: 4
       docker:
         image: ubuntu:24.04
+        volumes:
+          - /opt/mn10300:copy-on-write
       env:
         DEBIAN_FRONTEND: noninteractive
         MN10300_PREFIX: /opt/mn10300/bin/mn10300-elf-
