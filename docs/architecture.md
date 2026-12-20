@@ -17,6 +17,7 @@ tools 负责交叉编译、打包、测试和发布审计
 0.0.1-dev 模拟器实现：
 
 - MN103S 基础整数指令子集
+- `mov`、`movbu`、算术、条件跳转、`call/ret` 和 `movm` 栈帧
 - 32 位寄存器、栈和程序计数器
 - 稀疏 DRAM 与 cached/uncached 别名
 - UART 文本输出
