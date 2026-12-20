@@ -87,9 +87,9 @@ def _check_toolchain(prefix: str) -> dict[str, str]:
     return {"machine": machine.stdout.strip(), "gcc": first_line}
 
 
-def _make_command(clean: bool) -> list[str]:
+def _make_command(clean: bool, prefix: str) -> list[str]:
     firmware = _wsl_path(ROOT / "firmware") if os.name == "nt" else str(ROOT / "firmware")
-    command = f"make -C {shlex.quote(firmware)}"
+    command = f"make -C {shlex.quote(firmware)} X={shlex.quote(prefix)}"
     if clean:
         command += " clean"
     command += " all"
@@ -137,7 +137,7 @@ def build(clean: bool = True, prefix: str | None = None) -> dict[str, object]:
     if prefix is None:
         prefix = os.environ.get("MN10300_PREFIX", DEFAULT_PREFIX)
     toolchain = _check_toolchain(prefix)
-    _run(_make_command(clean))
+    _run(_make_command(clean, prefix))
 
     firmware_build = ROOT / "firmware" / "build"
     elf_path = firmware_build / "firmware.elf"

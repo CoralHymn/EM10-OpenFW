@@ -5,11 +5,15 @@ from __future__ import annotations
 import unittest
 
 from protocol.emfw import SEG_EXECUTE, SEG_READ, SEG_WRITE, Segment
-from tools.build import _to_protocol_segment
+from tools.build import _make_command, _to_protocol_segment
 from tools.elf_image import ElfSegment, PF_R, PF_W, PF_X
 
 
 class BuildTests(unittest.TestCase):
+    def test_make_receives_toolchain_prefix(self) -> None:
+        command = _make_command(True, "/opt/mn10300/bin/mn10300-elf-")
+        self.assertIn("X=/opt/mn10300/bin/mn10300-elf-", command[-1])
+
     def test_elf_flags_to_protocol_flags(self) -> None:
         segment = ElfSegment(
             offset=0,
