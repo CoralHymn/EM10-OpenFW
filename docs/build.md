@@ -1,0 +1,42 @@
+# 构建
+
+## 环境
+
+- Python 3.10 或更高版本
+- MN10300 GCC 14.3.0
+- GNU Binutils 2.45
+- Windows 使用 WSL2 Ubuntu，Linux 可直接执行
+
+默认交叉工具链前缀：
+
+```text
+/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-
+```
+
+可通过 `--prefix` 或环境变量 `MN10300_PREFIX` 指定其他路径。当前命令行默认值优先，后续版本会读取环境变量。
+
+## 命令
+
+```bash
+python tools/build.py
+python tools/test.py
+```
+
+构建流程：
+
+1. 检查交叉工具链目标与版本
+2. 调用 `firmware/Makefile`
+3. 解析 MN10300 ELF32 可加载段
+4. 生成 `EMFW/1` 镜像
+5. 输出 SHA-256 和构建清单
+
+## 产物
+
+| 文件 | 内容 |
+|---|---|
+| `build/firmware.elf` | 带符号的交叉编译产物 |
+| `build/firmware.map` | 链接映射 |
+| `build/firmware.efw` | 模拟器加载镜像 |
+| `build/manifest.json` | 版本、入口、大小和摘要 |
+
+构建目录不入库。

@@ -1,0 +1,173 @@
+"""构建最小固件并生成 EMFW/1 镜像。"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import shlex
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from protocol.emfw import SEG_EXECUTE, SEG_READ, SEG_WRITE, Segment, pack_image
+from tools.elf_image import PF_R, PF_W, PF_X, parse_elf
+
+VERSION = "0.0.1-dev"
+DEFAULT_PREFIX = "/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-"
+
+
+class BuildError(RuntimeError):
+    """构建失败。"""
+
+
+def _wsl_path(path: Path) -> str:
+    absolute = path.resolve()
+    drive = absolute.drive.lower().replace(":", "")
+    return f"/mnt/{drive}/{absolute.as_posix().split('/', 1)[1]}"
+
+
+def _run(command: list[str]) -> None:
+    result = subprocess.run(
+        command,
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+    )
+    if result.stdout:
+        print(result.stdout, end="")
+    if result.stderr:
+        print(result.stderr, end="", file=sys.stderr)
+    if result.returncode != 0:
+        raise BuildError(f"命令失败，退出码 {result.returncode}")
+
+
+def _toolchain_command(arguments: list[str], prefix: str) -> list[str]:
+    if os.name == "nt":
+        script = " ".join(shlex.quote(item) for item in [prefix + "gcc", *arguments])
+        return ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", script]
+    return [prefix + "gcc", *arguments]
+
+
+def _check_toolchain(prefix: str) -> dict[str, str]:
+    machine = subprocess.run(
+        _toolchain_command(["-dumpmachine"], prefix),
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    if machine.returncode != 0 or machine.stdout.strip() != "mn10300-elf":
+        raise BuildError("MN103S 工具链不可用或目标不正确")
+    version = subprocess.run(
+        _toolchain_command(["--version"], prefix),
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    first_line = version.stdout.splitlines()[0] if version.stdout else ""
+    if "14.3.0" not in first_line:
+        raise BuildError("要求 MN10300 GCC 14.3.0")
+    return {"machine": machine.stdout.strip(), "gcc": first_line}
+
+
+def _make_command(clean: bool) -> list[str]:
+    firmware = _wsl_path(ROOT / "firmware") if os.name == "nt" else str(ROOT / "firmware")
+    command = f"make -C {shlex.quote(firmware)}"
+    if clean:
+        command += " clean"
+    command += " all"
+    if os.name == "nt":
+        return ["wsl", "-d", "Ubuntu", "--", "bash", "-lc", command]
+    return ["bash", "-lc", command]
+
+
+def _to_protocol_segment(segment) -> Segment:
+    flags = SEG_READ
+    if segment.flags & PF_W:
+        flags |= SEG_WRITE
+    if segment.flags & PF_X:
+        flags |= SEG_EXECUTE
+    return Segment(
+        vaddr=segment.vaddr,
+        data=segment.data,
+        memsz=segment.memsz,
+        flags=flags,
+    )
+
+
+def build(clean: bool = True, prefix: str = DEFAULT_PREFIX) -> dict[str, object]:
+    toolchain = _check_toolchain(prefix)
+    _run(_make_command(clean))
+
+    firmware_build = ROOT / "firmware" / "build"
+    elf_path = firmware_build / "firmware.elf"
+    map_path = firmware_build / "firmware.map"
+    if not elf_path.is_file() or not map_path.is_file():
+        raise BuildError("交叉编译未生成预期产物")
+
+    elf = parse_elf(elf_path.read_bytes())
+    image = pack_image(
+        elf.entry,
+        [_to_protocol_segment(segment) for segment in elf.segments],
+    )
+
+    output = ROOT / "build"
+    output.mkdir(exist_ok=True)
+    shutil.copy2(elf_path, output / "firmware.elf")
+    shutil.copy2(map_path, output / "firmware.map")
+    (output / "firmware.efw").write_bytes(image)
+
+    manifest = {
+        "version": VERSION,
+        "protocol": "EMFW/1",
+        "entry": f"0x{elf.entry:08X}",
+        "image_bytes": len(image),
+        "image_sha256": hashlib.sha256(image).hexdigest(),
+        "elf_sha256": hashlib.sha256(elf.raw).hexdigest(),
+        "toolchain": toolchain,
+    }
+    (output / "manifest.json").write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
+
+
+def main() -> int:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="构建 EM10-OpenFW 0.0.1-dev")
+    parser.add_argument("--no-clean", action="store_true", help="保留已有对象文件")
+    parser.add_argument(
+        "--prefix",
+        default=os.environ.get("MN10300_PREFIX", DEFAULT_PREFIX),
+        help="MN10300 工具链前缀",
+    )
+    args = parser.parse_args()
+    try:
+        manifest = build(clean=not args.no_clean, prefix=args.prefix)
+    except (BuildError, OSError, ValueError) as error:
+        print(f"构建失败：{error}", file=sys.stderr)
+        return 1
+    print(f"构建完成：{manifest['version']}，{manifest['image_bytes']} 字节")
+    print(f"SHA-256：{manifest['image_sha256']}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
