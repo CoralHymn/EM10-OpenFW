@@ -1,0 +1,34 @@
+/* EM10-OpenFW 0.0.1-dev 复位入口。 */
+
+    .section .text.start,"ax"
+    .global _start
+    .type _start,@function
+
+_start:
+    and 0xf0ff,psw
+
+    mov _stack_top,a0
+    mov a0,sp
+
+    mov _bss_start,a0
+    mov _bss_end,a1
+    clr d0
+1:
+    cmp a1,a0
+    beq 2f
+    mov d0,(a0)
+    inc4 a0
+    bra 1b
+
+2:
+    add -12,sp
+    call _firmware_main,[],0
+    add 12,sp
+
+    mov 0x8040,a0
+    mov 0x8,d0
+    mov d0,(a0)
+3:
+    bra 3b
+
+    .size _start, .-_start
