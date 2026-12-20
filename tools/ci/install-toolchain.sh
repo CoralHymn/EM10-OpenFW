@@ -11,12 +11,13 @@ GCC_SHA256="e0dc77297625631ac8e50fa92fffefe899a4eb702592da5c32ef04e2293aca3a"
 mkdir -p "$PREFIX"
 PREFIX="$(cd "$PREFIX" && pwd)"
 GCC="$PREFIX/bin/mn10300-elf-gcc"
+SIGNATURE="$PREFIX/.em10-toolchain-signature"
+SCRIPT_SHA256="$(sha256sum "$0" | awk '{print $1}')"
+EXPECTED_SIGNATURE="$BINUTILS_VERSION $GCC_VERSION $SCRIPT_SHA256"
 
-if [[ -x "$GCC" ]] && "$GCC" -dumpmachine | grep -qx "mn10300-elf"; then
-    if "$GCC" --version | head -n 1 | grep -q "$GCC_VERSION"; then
-        echo "工具链已存在：$GCC"
-        exit 0
-    fi
+if [[ -x "$GCC" && -f "$SIGNATURE" ]] && [[ "$(cat "$SIGNATURE")" == "$EXPECTED_SIGNATURE" ]]; then
+    echo "工具链缓存命中：$GCC"
+    exit 0
 fi
 
 WORK="${TMPDIR:-/tmp}/em10-openfw-toolchain"
@@ -81,3 +82,4 @@ make install-gcc install-target-libgcc
 "$GCC" -dumpmachine
 "$GCC" --version | head -n 1
 "$PREFIX/bin/mn10300-elf-ld" --version | head -n 1
+printf '%s\n' "$EXPECTED_SIGNATURE" > "$SIGNATURE"
