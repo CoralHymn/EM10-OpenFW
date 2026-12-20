@@ -1,43 +1,135 @@
 # EM10-OpenFW
 
-面向 Olympus OM-D E-M10 Mark I（E113）的开放固件工程。
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![Version](https://img.shields.io/badge/version-0.0.1--dev-orange.svg)](docs/release-0.0.1-dev.md)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#快速开始)
 
-当前阶段为 `0.0.1-dev`，已构建可复现的 MN103S 固件模拟器，并运行通过 `EMFW/1` 协议加载的最小固件。该版本只在开发环境验证，不用于实机刷写。
+面向 Olympus OM-D E-M10 Mark I（机身代码 E113）的开放固件研究与开发工程。
+
+> **重要提示**：当前版本仅用于开发模拟器，不用于实机刷写。模拟器通过不代表设备可以安全启动或运行，实机刷写可能导致设备损坏。
 
 ## 目录
 
+- [项目状态](#项目状态)
+- [功能特性](#功能特性)
+- [项目结构](#项目结构)
+- [快速开始](#快速开始)
+- [文档](#文档)
+- [参与贡献](#参与贡献)
+- [许可](#许可)
+- [免责声明](#免责声明)
+
+## 项目状态
+
+当前版本为 `0.0.1-dev`，已实现 MN103S 开发模拟器、`EMFW/1` 镜像协议、最小开放固件及配套构建与验证工具。
+
+后续开发计划见[路线图](docs/roadmap.md)。在恢复路径、NAND 更新和存储规范完成验证之前，本项目不提供实机刷写支持。
+
+## 功能特性
+
+- **MN103S 模拟器**：支持基础整数指令、稀疏内存、UART、轮询定时器和 CPUM 停机。
+- **EMFW/1 协议**：提供镜像封装、解析、边界检查和 CRC32 校验。
+- **最小开放固件**：完成 BSS 初始化、自检、定时器测试和正常停机。
+- **开发工具**：支持交叉编译、指令集审计、自动化测试、构建摘要和发布审计。
+
+## 项目结构
+
 | 目录 | 内容 |
 |---|---|
-| `emulator/` | MN103S 模拟器、内存模型、设备模型和命令行入口 |
-| `firmware/` | 最小固件源码、启动汇编、链接脚本和构建配置 |
-| `protocol/` | `EMFW/1` 镜像协议读写实现 |
-| `tools/` | 构建、测试、审计和发布工具 |
-| `tests/` | 协议、模拟器和固件联调测试 |
-| `docs/` | 架构、协议、构建、验证和路线文档 |
+| [`emulator/`](emulator/) | MN103S 模拟器、内存模型、设备模型和命令行入口 |
+| [`firmware/`](firmware/) | 最小固件源码、启动汇编、链接脚本和构建配置 |
+| [`protocol/`](protocol/) | `EMFW/1` 镜像协议读写实现 |
+| [`tools/`](tools/) | 构建、测试、审计和发布工具 |
+| [`tests/`](tests/) | 协议、模拟器和固件联调测试 |
+| [`docs/`](docs/) | 架构、协议、构建、验证和路线文档 |
+| `build/` | 本地构建产物，不入库 |
+| `release/` | 本地发布目录，不入库 |
 
 ## 快速开始
 
-环境要求：
+### 环境要求
 
 - Python 3.10 或更高版本
-- Windows 加 WSL2 Ubuntu，或原生 Linux
-- MN103S 交叉工具链，默认路径为 `/mnt/d/EM10-firmware/em10-fw/xbin/bin`
+- Git
+- MN10300 GCC 14.3.0
+- GNU Binutils 2.45
+- Windows 配合 WSL2 Ubuntu，或原生 Linux
 
-常用命令：
+默认交叉工具链前缀：
+
+```text
+/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-
+```
+
+工具链配置与构建细节见[构建文档](docs/build.md)。
+
+### 获取源码
+
+```bash
+git clone https://github.com/CoralHymn/EM10-OpenFW.git
+cd EM10-OpenFW
+```
+
+### 构建与测试
+
+在仓库根目录执行：
 
 ```bash
 python tools/build.py
 python tools/test.py
 python tools/verify.py
+```
+
+`verify.py` 会重新构建固件，并在模拟器中检查镜像加载、自检输出和停机结果。
+
+### 运行模拟器
+
+```bash
 python emulator/em10emu.py build/firmware.efw
 ```
 
-## 边界
+预期输出：
 
-- 原厂 BIN、解码分区、设备转储、原厂字体和资源不得进入仓库
-- 模拟器通过不等于实机验证
-- 0.0.1-dev 不包含拍摄、网络、USB、NAND 更新和恢复保证
+```text
+EM10-OpenFW 0.0.1-dev
+protocol EMFW/1
+selftest OK
+timer OK
+halt
+```
+
+更多运行参数见[模拟器说明](emulator/README.md)。
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| [架构](docs/architecture.md) | 仓库分层、模拟器边界和固件边界 |
+| [EMFW/1 协议](docs/protocol-emfw.md) | 固件镜像格式、校验和与错误处理 |
+| [构建](docs/build.md) | 工具链、构建流程和构建产物 |
+| [验证](docs/verification.md) | 单元测试、固件联调和发布门槛 |
+| [路线图](docs/roadmap.md) | 当前版本目标与后续开发计划 |
+| [完整文档索引](docs/README.md) | 全部项目文档 |
+
+## 参与贡献
+
+欢迎在[项目仓库](https://github.com/CoralHymn/EM10-OpenFW)提交 Issue 和 Pull Request，报告问题或提交代码、测试与文档改进。
+
+提交前请运行：
+
+```bash
+python tools/test.py
+python tools/verify.py
+```
+
+请确保变更包含必要的测试并同步更新相关文档。仓库不接受原厂固件、Mask ROM、stage1、stage2、设备转储、原厂字体和资源，也不接受二进制构建产物。
 
 ## 许可
 
-原创代码与文档采用 Apache-2.0，详见 `LICENSE`。
+本项目原创代码与文档采用 [Apache License 2.0](LICENSE) 许可。相关权利与材料边界见 [NOTICE](NOTICE)。
+
+## 免责声明
+
+本项目是独立的研究与开发项目，**Olympus 与 OM Digital Solutions 均与本项目无任何关联**，本项目亦未获得二者的授权、赞助或认可。相关产品名称、标识和商标归其各自所有者所有，仅用于指明目标设备。
+
+本软件按“原样”提供，不附带任何明示或暗示的保证。因安装、使用或无法使用本软件而造成的任何设备损坏、数据损失或其他损失，本项目不承担责任。
