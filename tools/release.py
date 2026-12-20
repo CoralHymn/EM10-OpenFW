@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.audit import audit
+from tools.audit import AuditError, audit
 from tools.verify import verify
 
 VERSION = "0.0.1-dev"
@@ -96,7 +96,7 @@ def main() -> int:
         sys.stderr.reconfigure(encoding="utf-8")
     try:
         output = release()
-    except (ReleaseError, OSError, ValueError, json.JSONDecodeError) as error:
+    except (ReleaseError, AuditError, OSError, ValueError, json.JSONDecodeError) as error:
         print(f"发布失败：{error}", file=sys.stderr)
         return 1
     print(f"发布完成：{output}")

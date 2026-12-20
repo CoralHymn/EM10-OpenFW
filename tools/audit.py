@@ -66,7 +66,7 @@ def audit() -> dict[str, object]:
             problems.append(f"仓库文件过大 {name}")
         if absolute.is_file():
             content = absolute.read_bytes()
-            if b"OLY_E_113_1400_0000_0000.BIN" in content:
+            if b"OLY_E_113_" + b"1400_0000_0000.BIN" in content:
                 problems.append(f"仓库包含原厂镜像文件名 {name}")
 
     for name in REQUIRED_FILES:
