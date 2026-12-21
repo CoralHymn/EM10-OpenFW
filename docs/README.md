@@ -6,6 +6,7 @@
 | [EMFW 协议](protocol-emfw.md) | 固件镜像格式、校验和错误处理 |
 | [构建](build.md) | 工具链、构建产物和一键命令 |
 | [验证](verification.md) | 单元测试、联调测试和发布门槛 |
+| [相机运行模拟](camera-simulation.md) | 相机设备模型、场景、寄存器与输出 |
 | [CI 检查与发布](ci-release.md) | GitHub 与 CNB 推送检查和标签发布流程 |
 | [路线](roadmap.md) | 0.0.1-dev 及后续版本目标 |
 | [0.0.1-dev 发布记录](release-0.0.1-dev.md) | 首个开发版的验证结果与限制 |

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from protocol.emfw import SEG_EXECUTE, SEG_WRITE, FirmwareImage
+from protocol.emfw import SEG_WRITE, FirmwareImage
 
+from .camera import CameraDevice
 from .cpu import CPU
 from .devices import CPUM, TIMER_COUNTDOWN, UART_TXD, CpumDevice, TimerDevice, UartDevice
 from .memory import Memory
+from .scenario import CameraScenario
 
 
 @dataclass(frozen=True)
@@ -17,10 +19,13 @@ class RunResult:
     instructions: int
     output: bytes
     final_pc: int
+    stop_reason: str = "halt"
+    cycles: int = 0
+    camera: dict[str, object] | None = None
 
 
 class Machine:
-    """一台 0.0.1-dev MN103S 开发机。"""
+    """一台可注入相机场景的 MN103S 开发机。"""
 
     def __init__(
         self,
@@ -28,6 +33,8 @@ class Machine:
         *,
         max_instructions: int = 1_000_000,
         output: list[int] | None = None,
+        camera: bool = False,
+        scenario: CameraScenario | None = None,
     ) -> None:
         if max_instructions <= 0:
             raise ValueError("max_instructions 必须大于 0")
@@ -39,6 +46,10 @@ class Machine:
         self.memory.map_mmio(UART_TXD, 1, self.uart)
         self.memory.map_mmio(TIMER_COUNTDOWN, 4, self.timer)
         self.memory.map_mmio(CPUM, 4, self.cpum)
+        self.camera = CameraDevice(scenario) if camera else None
+        if self.camera is not None:
+            for base, size in self.camera.mmio_regions():
+                self.memory.map_mmio(base, size, self.camera)
         for index, segment in enumerate(image.segments):
             self.memory.map_region(
                 segment.vaddr,
@@ -47,6 +58,8 @@ class Machine:
                 writable=bool(segment.flags & SEG_WRITE),
                 name=f"firmware-{index}",
             )
+        if self.camera is not None:
+            self.camera.bind(self.memory)
         self.cpu = CPU(self.memory, image.entry)
         self.max_instructions = max_instructions
 
@@ -61,4 +74,7 @@ class Machine:
             instructions=instructions,
             output=bytes(self.output),
             final_pc=self.cpu.pc,
+            stop_reason="halt" if self.cpum.halted else "instruction-budget",
+            cycles=instructions,
+            camera=self.camera.result() if self.camera is not None else None,
         )

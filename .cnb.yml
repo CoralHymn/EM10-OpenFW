@@ -27,6 +27,9 @@ $:
         - name: build and verify firmware
           script: python3 tools/verify.py
 
+        - name: verify camera simulation
+          script: python3 tools/camera_demo.py
+
         - name: audit repository
           script: python3 tools/audit.py
 

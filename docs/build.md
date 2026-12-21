@@ -28,8 +28,10 @@ export MN10300_PREFIX=/opt/mn10300/bin/mn10300-elf-
 
 ```bash
 python tools/build.py
+python tools/build.py --profile camera
 python tools/test.py
 python tools/verify.py
+python tools/camera_demo.py
 ```
 
 构建流程：
@@ -48,6 +50,11 @@ python tools/verify.py
 | `build/firmware.elf` | 带符号的交叉编译产物 |
 | `build/firmware.map` | 链接映射 |
 | `build/firmware.efw` | 模拟器加载镜像 |
-| `build/manifest.json` | 版本、入口、大小和摘要 |
+| `build/manifest.json` | 自检 profile 版本、入口、大小和摘要 |
+| `build/firmware-camera.elf` | 相机 profile 交叉编译产物 |
+| `build/firmware-camera.map` | 相机 profile 链接映射 |
+| `build/firmware-camera.efw` | 相机 profile 模拟器加载镜像 |
+| `build/manifest-camera.json` | 相机 profile 构建清单 |
+| `build/camera/` | 相机场景 PNG、状态报告和清单 |
 
 构建目录不入库。

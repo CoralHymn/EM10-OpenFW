@@ -14,6 +14,10 @@ class BuildTests(unittest.TestCase):
         command = _make_command(True, "/opt/mn10300/bin/mn10300-elf-")
         self.assertIn("X=/opt/mn10300/bin/mn10300-elf-", command[-1])
 
+    def test_make_receives_camera_profile(self) -> None:
+        command = _make_command(True, "/opt/mn10300/bin/mn10300-elf-", "camera")
+        self.assertIn("PROFILE=camera", command[-1])
+
     def test_elf_flags_to_protocol_flags(self) -> None:
         segment = ElfSegment(
             offset=0,

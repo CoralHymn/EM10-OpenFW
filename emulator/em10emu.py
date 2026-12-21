@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from emulator.em10.errors import EmulationError
 from emulator.em10.machine import Machine
+from emulator.em10.scenario import ScenarioError, CameraScenario, default_scenario
 from protocol.emfw import ImageFormatError, parse_image
 
 
@@ -25,12 +26,31 @@ def main() -> int:
     parser.add_argument("image", type=Path, help="EMFW/1 镜像")
     parser.add_argument("--max-instructions", type=int, default=1_000_000)
     parser.add_argument("--json", action="store_true", help="输出结构化结果")
+    parser.add_argument("--camera", action="store_true", help="启用 DCON、FE 和合成相机模型")
+    parser.add_argument("--scenario", type=Path, help="相机场景 JSON")
+    parser.add_argument("--frames-dir", type=Path, help="导出相机状态 PNG 帧")
     args = parser.parse_args()
+
+    if args.frames_dir is not None and not args.camera:
+        parser.error("--frames-dir 需要同时指定 --camera")
+    if args.scenario is not None and not args.camera:
+        parser.error("--scenario 需要同时指定 --camera")
 
     try:
         image = parse_image(args.image.read_bytes())
-        result = Machine(image, max_instructions=args.max_instructions).run()
-    except (OSError, ImageFormatError, EmulationError, ValueError) as error:
+        scenario = None
+        if args.camera:
+            scenario = CameraScenario.load(args.scenario) if args.scenario else default_scenario()
+        machine = Machine(
+            image,
+            max_instructions=args.max_instructions,
+            camera=args.camera,
+            scenario=scenario,
+        )
+        result = machine.run()
+        if args.frames_dir is not None and machine.camera is not None:
+            machine.camera.export_snapshots(args.frames_dir)
+    except (OSError, ImageFormatError, EmulationError, ScenarioError, ValueError) as error:
         print(f"模拟器失败：{error}", file=sys.stderr)
         return 1
 
@@ -41,7 +61,10 @@ def main() -> int:
                     "halted": result.halted,
                     "instructions": result.instructions,
                     "final_pc": f"0x{result.final_pc:08X}",
+                    "stop_reason": result.stop_reason,
+                    "cycles": result.cycles,
                     "output": result.output.decode("utf-8", errors="replace"),
+                    "camera": result.camera,
                 },
                 ensure_ascii=False,
                 indent=2,
@@ -51,9 +74,14 @@ def main() -> int:
         sys.stdout.buffer.write(result.output)
         sys.stdout.buffer.flush()
         print(
-            f"模拟器结束：{result.instructions} 条指令，PC=0x{result.final_pc:08X}",
+            f"模拟器结束：{result.instructions} 条指令，PC=0x{result.final_pc:08X}，{result.stop_reason}",
             file=sys.stderr,
         )
+        if result.camera is not None:
+            print(
+                f"相机状态：{result.camera['state']}，帧 {result.camera['frames']}，拍摄 {result.camera['captures']}",
+                file=sys.stderr,
+            )
     return 0 if result.halted else 2
 
 

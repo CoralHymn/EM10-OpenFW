@@ -58,6 +58,11 @@ class CpuTests(unittest.TestCase):
         self.assertEqual(cpu.d[0], 1)
         self.assertEqual(cpu.pc, 0x1008)
 
+    def test_unconditional_jump_uses_current_pc(self) -> None:
+        cpu = self.make_cpu(bytes([0xCC, 0x03, 0x00, 0xCB, 0xCB]))
+        cpu.step()
+        self.assertEqual(cpu.pc, 0x1003)
+
     def test_call_and_ret_stack_contract(self) -> None:
         code = struct.pack("<i", 9) + bytes([0x00, 0x00])
         code = bytes([0xDD]) + code + bytes([0x80, 0x07])

@@ -18,7 +18,10 @@ sys.path.insert(0, str(ROOT))
 from protocol.emfw import SEG_EXECUTE, SEG_READ, SEG_WRITE, Segment, pack_image
 from tools.elf_image import PF_R, PF_W, PF_X, parse_elf
 
-VERSION = "0.0.1-dev"
+SELFTEST_VERSION = "0.0.1-dev"
+CAMERA_VERSION = "0.0.2-dev"
+VERSION = SELFTEST_VERSION
+PROFILE_VERSIONS = {"selftest": SELFTEST_VERSION, "camera": CAMERA_VERSION}
 DEFAULT_PREFIX = "/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-"
 
 
@@ -87,9 +90,9 @@ def _check_toolchain(prefix: str) -> dict[str, str]:
     return {"machine": machine.stdout.strip(), "gcc": first_line}
 
 
-def _make_command(clean: bool, prefix: str) -> list[str]:
+def _make_command(clean: bool, prefix: str, profile: str = "selftest") -> list[str]:
     firmware = _wsl_path(ROOT / "firmware") if os.name == "nt" else str(ROOT / "firmware")
-    command = f"make -C {shlex.quote(firmware)} X={shlex.quote(prefix)}"
+    command = f"make -C {shlex.quote(firmware)} X={shlex.quote(prefix)} PROFILE={profile}"
     if clean:
         command += " clean"
     command += " all"
@@ -133,11 +136,14 @@ def _to_protocol_segment(segment) -> Segment:
     )
 
 
-def build(clean: bool = True, prefix: str | None = None) -> dict[str, object]:
+def build(clean: bool = True, prefix: str | None = None, profile: str = "selftest") -> dict[str, object]:
+    if profile not in PROFILE_VERSIONS:
+        raise BuildError(f"未知构建 profile {profile}")
     if prefix is None:
         prefix = os.environ.get("MN10300_PREFIX", DEFAULT_PREFIX)
+    version = PROFILE_VERSIONS[profile]
     toolchain = _check_toolchain(prefix)
-    _run(_make_command(clean, prefix))
+    _run(_make_command(clean, prefix, profile))
 
     firmware_build = ROOT / "firmware" / "build"
     elf_path = firmware_build / "firmware.elf"
@@ -154,12 +160,14 @@ def build(clean: bool = True, prefix: str | None = None) -> dict[str, object]:
 
     output = ROOT / "build"
     output.mkdir(exist_ok=True)
-    shutil.copy2(elf_path, output / "firmware.elf")
-    shutil.copy2(map_path, output / "firmware.map")
-    (output / "firmware.efw").write_bytes(image)
+    suffix = "" if profile == "selftest" else "-camera"
+    shutil.copy2(elf_path, output / f"firmware{suffix}.elf")
+    shutil.copy2(map_path, output / f"firmware{suffix}.map")
+    (output / f"firmware{suffix}.efw").write_bytes(image)
 
     manifest = {
-        "version": VERSION,
+        "version": version,
+        "profile": profile,
         "protocol": "EMFW/1",
         "entry": f"0x{elf.entry:08X}",
         "image_bytes": len(image),
@@ -168,7 +176,8 @@ def build(clean: bool = True, prefix: str | None = None) -> dict[str, object]:
         "toolchain": toolchain,
         "isa_audit": isa_audit,
     }
-    (output / "manifest.json").write_text(
+    manifest_name = "manifest.json" if profile == "selftest" else "manifest-camera.json"
+    (output / manifest_name).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
@@ -180,7 +189,8 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="构建 EM10-OpenFW 0.0.1-dev")
+    parser = argparse.ArgumentParser(description="构建 EM10-OpenFW 开发固件")
+    parser.add_argument("--profile", choices=tuple(PROFILE_VERSIONS), default="selftest")
     parser.add_argument("--no-clean", action="store_true", help="保留已有对象文件")
     parser.add_argument(
         "--prefix",
@@ -189,7 +199,7 @@ def main() -> int:
     )
     args = parser.parse_args()
     try:
-        manifest = build(clean=not args.no_clean, prefix=args.prefix)
+        manifest = build(clean=not args.no_clean, prefix=args.prefix, profile=args.profile)
     except (BuildError, OSError, ValueError) as error:
         print(f"构建失败：{error}", file=sys.stderr)
         return 1

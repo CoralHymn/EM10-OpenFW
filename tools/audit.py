@@ -34,8 +34,13 @@ REQUIRED_FILES = (
     "docs/protocol-emfw.md",
     "docs/verification.md",
     "emulator/em10emu.py",
+    "emulator/em10/camera.py",
+    "emulator/em10/scenario.py",
+    "emulator/scenarios/camera-demo.json",
     "firmware/src/main.c",
+    "firmware/src/camera_main.c",
     "protocol/emfw.py",
+    "tools/camera_demo.py",
     "tools/ci/install-toolchain.sh",
 )
 

@@ -1,0 +1,15 @@
+{
+  "name": "camera-demo",
+  "exposure": 50,
+  "focus": 50,
+  "scene": 1,
+  "frame_interval": 50000,
+  "focus_cycles": 60000,
+  "capture_cycles": 120000,
+  "events": [
+    {"cycle": 700000, "key": "shutter", "pressed": true},
+    {"cycle": 1000000, "key": "playback", "pressed": true},
+    {"cycle": 1300000, "key": "shutter", "pressed": true},
+    {"cycle": 1600000, "key": "power", "pressed": true}
+  ]
+}

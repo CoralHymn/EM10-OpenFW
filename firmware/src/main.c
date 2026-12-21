@@ -1,5 +1,8 @@
 #include "em10.h"
 
+#ifdef EM10_CAMERA_PROFILE
+#include "camera.h"
+#else
 static void uart_putc(char value)
 {
     REG8(EM10_UART_TXD) = (uint8_t)value;
@@ -39,12 +42,16 @@ static void timer_selftest(void)
     while (REG32(EM10_TIMER_COUNTDOWN) != 0u) {
     }
 }
+#endif
 
 int firmware_main(void)
 {
+#ifdef EM10_CAMERA_PROFILE
+    return camera_main();
+#else
     int result;
 
-    uart_puts("EM10-OpenFW 0.0.1-dev\n");
+    uart_puts("EM10-OpenFW " EM10_VERSION "\n");
     uart_puts("protocol EMFW/1\n");
 
     result = integer_selftest();
@@ -58,4 +65,5 @@ int firmware_main(void)
     uart_puts("timer OK\n");
     uart_puts("halt\n");
     return 0;
+#endif
 }

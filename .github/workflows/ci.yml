@@ -48,5 +48,8 @@ jobs:
       - name: Build and verify firmware
         run: python tools/verify.py
 
+      - name: Verify camera simulation
+        run: python tools/camera_demo.py
+
       - name: Audit repository
         run: python tools/audit.py

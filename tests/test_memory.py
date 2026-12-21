@@ -14,7 +14,7 @@ from emulator.em10.devices import (
     UartDevice,
 )
 from emulator.em10.errors import DeviceFault, MemoryFault
-from emulator.em10.memory import Memory
+from emulator.em10.memory import Memory, MmioDevice
 
 
 class MemoryTests(unittest.TestCase):
@@ -24,6 +24,29 @@ class MemoryTests(unittest.TestCase):
         self.assertEqual(memory.read(0xA0000000, 4), 0x64636261)
         memory.write(0xA0000002, 2, 0x1234)
         self.assertEqual(memory.read(0x60000002, 2), 0x1234)
+
+    def test_block_access_uses_aliases(self) -> None:
+        memory = Memory()
+        memory.map_region(0x60000000, bytes(16), name="dram")
+        memory.write_block(0xA0000004, b"test")
+        self.assertEqual(memory.read_block(0x60000004, 4), b"test")
+
+    def test_mmio_mapping_uses_canonical_address(self) -> None:
+        class DummyDevice(MmioDevice):
+            def read(self, address: int, size: int) -> int:
+                return 0x12345678
+
+        memory = Memory()
+        memory.map_mmio(0xA0001000, 4, DummyDevice())
+        self.assertEqual(memory.read(0x60001000, 4), 0x12345678)
+
+    def test_shared_device_advances_once(self) -> None:
+        memory = Memory()
+        timer = TimerDevice(10)
+        memory.map_mmio(0x1000, 4, timer)
+        memory.map_mmio(0x2000, 4, timer)
+        memory.advance(3)
+        self.assertEqual(timer.countdown, 7)
 
     def test_zero_fill_and_readonly(self) -> None:
         memory = Memory()

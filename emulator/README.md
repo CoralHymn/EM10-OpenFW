@@ -1,12 +1,25 @@
 # 模拟器
 
-本目录包含 MN103S 开发模拟器。
+本目录包含 MN103S 开发模拟器和合成相机设备模型。
 
-## 运行
+## 运行固件
 
 ```bash
 python emulator/em10emu.py build/firmware.efw
 python emulator/em10emu.py build/firmware.efw --json
+```
+
+## 运行相机
+
+```bash
+python tools/build.py --profile camera
+python emulator/em10emu.py build/firmware-camera.efw --camera --frames-dir build/camera --json
+```
+
+一键构建、验证并导出预览、对焦、拍摄和回放帧：
+
+```bash
+python tools/camera_demo.py
 ```
 
 常用参数：
@@ -14,7 +27,10 @@ python emulator/em10emu.py build/firmware.efw --json
 | 参数 | 用途 |
 |---|---|
 | `--max-instructions` | 单次运行指令预算 |
-| `--json` | 输出停机状态、指令数、PC 和 UART 文本 |
+| `--json` | 输出停机状态、指令数、PC、UART 和相机状态 |
+| `--camera` | 启用 DCON、FE 和合成相机模型 |
+| `--scenario` | 自定义相机场景 JSON |
+| `--frames-dir` | 导出相机状态 PNG 帧 |
 
 ## 模块
 
@@ -22,9 +38,12 @@ python emulator/em10emu.py build/firmware.efw --json
 |---|---|
 | `em10emu.py` | 命令行入口 |
 | `em10/cpu.py` | MN103S 基础整数指令子集 |
-| `em10/memory.py` | 稀疏内存、地址别名和 MMIO 分发 |
+| `em10/memory.py` | 稀疏内存、地址别名、块访问和 MMIO 分发 |
 | `em10/devices.py` | UART、轮询定时器和 CPUM |
-| `em10/machine.py` | 镜像加载与运行循环 |
+| `em10/camera.py` | DCON、FE、合成传感器/ISP/显示和拍摄状态机 |
+| `em10/scenario.py` | 确定性场景与按键事件 |
+| `em10/frame.py` | RGB 帧哈希和 PNG 输出 |
+| `em10/machine.py` | 镜像加载、设备注入和运行循环 |
 | `em10/errors.py` | 统一错误类型 |
 
-遇到不支持的指令、未对齐访问、未映射内存或非法 MMIO 时立即失败。模拟器不执行原厂固件，也不包含原厂字节。
+遇到不支持的指令、未对齐访问、未映射内存或非法 MMIO 时立即失败。模拟器不执行原厂固件，也不包含原厂字节。相机寄存器地址与状态位来自开发资料，传感器像素、AF、JPEG 和镜头动作是合成模型。详见[相机运行模拟](../docs/camera-simulation.md)。

@@ -128,6 +128,11 @@ class CPU:
 
         if opcode == 0xCB:
             return
+        if opcode == 0xCC:
+            displacement = _signed(self._fetch16(), 16)
+            self.pc = (start + displacement) & MASK32
+            self._branch_taken = True
+            return
         if opcode in (0xCE, 0xCF):
             self._movm(opcode)
             return

@@ -71,6 +71,7 @@ class Memory:
         self._regions.append(Region(base, storage, writable, name))
 
     def map_mmio(self, base: int, size: int, device: MmioDevice) -> None:
+        base = self._canonical(base)
         self._validate_range(base, size)
         if size <= 0:
             raise MemoryFault("MMIO 大小必须大于 0")
@@ -116,9 +117,48 @@ class Memory:
                 return
         raise MemoryFault(f"未映射写入 0x{address:08X}")
 
+    def read_block(self, address: int, size: int) -> bytes:
+        """读取一段连续普通内存，供显示和 DMA 设备使用。"""
+        self._validate_block(address, size)
+        canonical = self._canonical(address)
+        for region in self._regions:
+            if region.base <= canonical and canonical + size <= region.end:
+                offset = canonical - region.base
+                return bytes(region.data[offset : offset + size])
+        raise MemoryFault(f"未映射块读取 0x{address:08X}")
+
+    def write_block(self, address: int, data: bytes | bytearray) -> None:
+        """写入一段连续普通内存，供显示和 DMA 设备使用。"""
+        if not isinstance(data, (bytes, bytearray)):
+            raise MemoryFault("块写入数据必须是字节数据")
+        self._validate_block(address, len(data))
+        canonical = self._canonical(address)
+        for region in self._regions:
+            if region.base <= canonical and canonical + len(data) <= region.end:
+                if not region.writable:
+                    raise MemoryFault(f"区域 {region.name} 只读")
+                offset = canonical - region.base
+                region.data[offset : offset + len(data)] = data
+                return
+        raise MemoryFault(f"未映射块写入 0x{address:08X}")
+
     def advance(self, cycles: int) -> None:
+        if cycles < 0:
+            raise ValueError("cycles 不能为负数")
+        advanced: set[int] = set()
         for _base, _size, device in self._mmio:
+            identity = id(device)
+            if identity in advanced:
+                continue
+            advanced.add(identity)
             device.advance(cycles)
+
+    def _validate_block(self, address: int, size: int) -> None:
+        if not isinstance(address, int) or not 0 <= address <= 0xFFFFFFFF:
+            raise MemoryFault("地址超出 32 位范围")
+        if size < 0:
+            raise MemoryFault("块大小不能为负数")
+        self._validate_range(address, size)
 
     def _validate_access(self, address: int, size: int) -> None:
         if not isinstance(address, int) or not 0 <= address <= 0xFFFFFFFF:
