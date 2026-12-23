@@ -8,6 +8,7 @@ GitHub 与 CNB 在分支 `push` 时运行检查流程：
 - 运行单元测试
 - 交叉编译并验证固件
 - 构建并验证相机场景
+- 构建并验证 Timer1 中断
 - 审计仓库与构建产物
 
 Push 检查不创建 Release。
@@ -68,6 +69,7 @@ CNB 使用内置 `git:release` 和 `cnbcool/attachments`，需要当前账号具
 python tools/test.py
 python tools/verify.py
 python tools/camera_demo.py
+python tools/interrupt_demo.py
 python tools/audit.py --tag v0.0.1-dev
 python tools/release.py --tag v0.0.1-dev
 ```

@@ -14,6 +14,7 @@ python tools/test.py
 - MN103S 立即数、内存、算术、条件跳转、调用返回和栈帧
 - 模拟器 UART 输出、停机和指令预算
 - 相机按键 FIFO、DCON W1C、FE VD、对焦/拍摄状态转换和 PNG 签名
+- IVAR/GxICR/IAGR、Timer1 周期中断、PSW 屏蔽、rti 和 movm other
 - 内存块访问、MMIO 别名和共享设备单次时钟推进
 
 ## 固件联调
@@ -39,6 +40,14 @@ halt
 - 输出以 `halt` 结束
 - 指令数低于 200000
 - 镜像通过 EMFW/1 全部校验
+
+## 中断联调
+
+```bash
+python tools/interrupt_demo.py
+```
+
+验证 Timer1 channel 1 的 IRQ 58 路由到 level 1，固件恰好处理 5 次中断并正常停机。`build/interrupt/simulation.json` 记录指令数、虚拟周期、中断次数和最后中断向量。
 
 ## 相机场景联调
 

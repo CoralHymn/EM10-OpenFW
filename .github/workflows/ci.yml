@@ -51,5 +51,8 @@ jobs:
       - name: Verify camera simulation
         run: python tools/camera_demo.py
 
+      - name: Verify timer interrupts
+        run: python tools/interrupt_demo.py
+
       - name: Audit repository
         run: python tools/audit.py

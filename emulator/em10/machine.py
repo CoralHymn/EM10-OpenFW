@@ -8,7 +8,8 @@ from protocol.emfw import SEG_WRITE, FirmwareImage
 
 from .camera import CameraDevice
 from .cpu import CPU
-from .devices import CPUM, TIMER_COUNTDOWN, UART_TXD, CpumDevice, TimerDevice, UartDevice
+from .devices import CPUM, UART_TXD, CpumDevice, UartDevice
+from .interrupt import TIMER_BASE, InterruptController, TimerDevice
 from .memory import Memory
 from .scenario import CameraScenario
 
@@ -22,6 +23,7 @@ class RunResult:
     stop_reason: str = "halt"
     cycles: int = 0
     camera: dict[str, object] | None = None
+    interrupts: dict[str, object] | None = None
 
 
 class Machine:
@@ -41,11 +43,14 @@ class Machine:
         self.memory = Memory()
         self.output = output if output is not None else []
         self.uart = UartDevice(self.output.append)
-        self.timer = TimerDevice()
+        self.interrupts = InterruptController()
+        self.timer = TimerDevice(irq_callback=self.interrupts.set_irq)
         self.cpum = CpumDevice()
         self.memory.map_mmio(UART_TXD, 1, self.uart)
-        self.memory.map_mmio(TIMER_COUNTDOWN, 4, self.timer)
+        self.memory.map_mmio(TIMER_BASE, 0x1000, self.timer)
         self.memory.map_mmio(CPUM, 4, self.cpum)
+        for base, size in self.interrupts.mmio_regions():
+            self.memory.map_mmio(base, size, self.interrupts)
         self.camera = CameraDevice(scenario) if camera else None
         if self.camera is not None:
             for base, size in self.camera.mmio_regions():
@@ -60,21 +65,22 @@ class Machine:
             )
         if self.camera is not None:
             self.camera.bind(self.memory)
-        self.cpu = CPU(self.memory, image.entry)
+        self.cpu = CPU(self.memory, image.entry, self.interrupts)
         self.max_instructions = max_instructions
 
     def run(self) -> RunResult:
-        instructions = 0
-        while not self.cpum.halted and instructions < self.max_instructions:
+        cycles = 0
+        while not self.cpum.halted and cycles < self.max_instructions:
             self.cpu.step()
             self.memory.advance(1)
-            instructions += 1
+            cycles += 1
         return RunResult(
             halted=self.cpum.halted,
-            instructions=instructions,
+            instructions=self.cpu.instructions,
             output=bytes(self.output),
             final_pc=self.cpu.pc,
             stop_reason="halt" if self.cpum.halted else "instruction-budget",
-            cycles=instructions,
+            cycles=cycles,
             camera=self.camera.result() if self.camera is not None else None,
+            interrupts=self.interrupts.result(),
         )

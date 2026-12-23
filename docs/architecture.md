@@ -23,6 +23,8 @@ tools 负责交叉编译、打包、测试和发布审计
 - UART 文本输出
 - 轮询定时器
 - CPUM halt 位停机
+- IVAR、GxICR、IAGR、CPU0 中断路由和 PSW IE/LM
+- Timer1 周期中断、ISR 现场保存和 `rti` 返回
 - 未对齐访问和未映射 MMIO 错误
 - DCON picture plane/OSD/vsync 开发子集
 - FE VD、行计数和帧长度开发子集
@@ -32,7 +34,7 @@ tools 负责交叉编译、打包、测试和发布审计
 当前开发模拟器不实现：
 
 - 三核调度
-- 中断和上下文切换
+- 异常陷阱、mailbox 和完整上下文切换
 - 真实显示控制器和 GPU
 - SD、NAND、USB、Wi-Fi
 - 真实传感器像素、CFA、RAW DMA、JPEG、AF 算法和镜头物理动作
@@ -48,6 +50,10 @@ tools 负责交叉编译、打包、测试和发布审计
 - 输出版本和自测结果
 - 轮询定时器
 - 写入 CPUM halt 位
+
+## 中断模型边界
+
+中断控制器和 Timer1 始终挂载，但只有固件配置路由、GxICR 和 PSW 后才会交付中断。运行循环每条指令推进一个虚拟周期；Timer1 周期和中断入口均可在 JSON 中复现。模型只实现 CPU0，不包含三核路由、mailbox、异常陷阱和真实延迟。
 
 ## 相机模型边界
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from .errors import CpuFault, MemoryFault
+from .interrupt import InterruptController
 from .memory import Memory
 
 MASK32 = 0xFFFFFFFF
@@ -12,6 +13,8 @@ PSW_Z = 0x01
 PSW_N = 0x02
 PSW_C = 0x04
 PSW_V = 0x08
+PSW_LM = 0x0700
+PSW_IE = 0x0800
 
 
 def _signed(value: int, bits: int) -> int:
@@ -22,8 +25,14 @@ def _signed(value: int, bits: int) -> int:
 class CPU:
     """MN103S 开发模拟器 CPU。"""
 
-    def __init__(self, memory: Memory, entry: int) -> None:
+    def __init__(
+        self,
+        memory: Memory,
+        entry: int,
+        interrupts: InterruptController | None = None,
+    ) -> None:
         self.memory = memory
+        self.interrupts = interrupts
         self.d = [0, 0, 0, 0]
         self.a = [0, 0, 0, 0]
         self.sp = 0
@@ -33,10 +42,20 @@ class CPU:
         self.lir = 0
         self.lar = 0
         self.instructions = 0
+        self.interrupt_count = 0
         self._ip = self.pc
         self._branch_taken = False
 
     def step(self) -> None:
+        if self.interrupts is not None:
+            pending = self.interrupts.best_pending()
+            if (
+                pending is not None
+                and self.psw & PSW_IE
+                and pending[0] < ((self.psw & PSW_LM) >> 8)
+            ):
+                self._take_interrupt(*pending)
+                return
         self.instructions += 1
         start = self.pc
         self._ip = start
@@ -45,6 +64,19 @@ class CPU:
         self._execute(opcode, start)
         if not self._branch_taken:
             self.pc = self._ip & MASK32
+
+    def _take_interrupt(self, level: int, group: int) -> None:
+        if self.interrupts is None:
+            raise CpuFault("没有中断控制器")
+        vector = self.interrupts.vector(level)
+        stack = (self.sp - 8) & MASK32
+        self.memory.write(stack, 4, self.psw)
+        self.memory.write((stack + 4) & MASK32, 4, self.pc)
+        self.sp = stack
+        self.psw = (self.psw & ~(PSW_IE | PSW_LM)) | (level << 8)
+        self.pc = vector
+        self.interrupt_count += 1
+        self.interrupts.record_take(level, group, vector, self.instructions)
 
     def _fetch8(self) -> int:
         value = self.memory.read(self._ip, 1)
@@ -230,6 +262,16 @@ class CPU:
             self.d[index] &= 0xFF
             self._set_flags(self.d[index])
             return
+        if 0x18 <= opcode <= 0x1B:
+            index = opcode & 3
+            self.d[index] = _signed(self.d[index] & 0xFFFF, 16) & MASK32
+            self._set_flags(self.d[index])
+            return
+        if 0x1C <= opcode <= 0x1F:
+            index = opcode & 3
+            self.d[index] &= 0xFFFF
+            self._set_flags(self.d[index])
+            return
         if 0x3C <= opcode <= 0x3F:
             self.a[opcode & 3] = self.sp
             return
@@ -271,6 +313,9 @@ class CPU:
 
     def _prefix_f0(self) -> None:
         subopcode = self._fetch8()
+        if subopcode == 0xFD:
+            self._rti()
+            return
         pair = subopcode & 0x3F
         data_reg = (pair >> 2) & 3
         address_reg = pair & 3
@@ -356,6 +401,39 @@ class CPU:
                 self._sub_flags(left, immediate, result)
             else:
                 self._compare(left, immediate)
+            return
+        if subopcode & 0xFC in (0xE0, 0xE4, 0xE8):
+            index = subopcode & 3
+            immediate = fetch()
+            operation = subopcode & 0xFC
+            if operation == 0xE0:
+                self.d[index] &= immediate
+            elif operation == 0xE4:
+                self.d[index] |= immediate
+            else:
+                self.d[index] ^= immediate
+            self._set_flags(self.d[index])
+            return
+        if 0xA4 <= subopcode <= 0xA7:
+            self.d[subopcode & 3] = self.memory.read(fetch(), 4)
+            return
+        if subopcode in (0x81, 0x85, 0x89, 0x8D):
+            index = (subopcode - 0x81) // 4
+            self.memory.write(fetch(), 4, self.d[index])
+            return
+        if 0xAC <= subopcode <= 0xAF:
+            self.d[subopcode & 3] = self.memory.read(fetch(), 2)
+            return
+        if subopcode in (0x83, 0x87, 0x8B, 0x8F):
+            index = (subopcode - 0x83) // 4
+            self.memory.write(fetch(), 2, self.d[index])
+            return
+        if 0xA8 <= subopcode <= 0xAB:
+            self.d[subopcode & 3] = self.memory.read(fetch(), 1)
+            return
+        if subopcode in (0x82, 0x86, 0x8A, 0x8E):
+            index = (subopcode - 0x82) // 4
+            self.memory.write(fetch(), 1, self.d[index])
             return
         if subopcode & 0xF0 in (0x00, 0x10, 0x20, 0x30, 0x40, 0x50):
             pair = subopcode & 0x3F
@@ -484,6 +562,12 @@ class CPU:
         self.pc = self.memory.read(self.sp, 4)
         self._branch_taken = True
 
+    def _rti(self) -> None:
+        self.psw = self.memory.read(self.sp, 2) & 0xFFFF
+        self.pc = self.memory.read((self.sp + 4) & MASK32, 4)
+        self.sp = (self.sp + 8) & MASK32
+        self._branch_taken = True
+
     def _movm(self, opcode: int) -> None:
         mask = self._fetch8()
         self._check_movm_mask(mask)
@@ -491,6 +575,19 @@ class CPU:
             for code in self._save_order(mask):
                 self.sp = (self.sp - 4) & MASK32
                 self.memory.write(self.sp, 4, self._reg(code))
+            if mask & 0x08:
+                for value in (
+                    self.d[0],
+                    self.d[1],
+                    self.a[0],
+                    self.a[1],
+                    self.mdr,
+                    self.lir,
+                    self.lar,
+                ):
+                    self.sp = (self.sp - 4) & MASK32
+                    self.memory.write(self.sp, 4, value)
+                self.sp = (self.sp - 4) & MASK32
         else:
             if mask & 0x08:
                 self.sp = (self.sp + 4) & MASK32
@@ -507,6 +604,7 @@ class CPU:
                 self.d[1] = self.memory.read(self.sp, 4)
                 self.sp = (self.sp + 4) & MASK32
                 self.d[0] = self.memory.read(self.sp, 4)
+                self.sp = (self.sp + 4) & MASK32
             for code in self._restore_order(mask):
                 self._set_reg(code, self.memory.read(self.sp, 4))
                 self.sp = (self.sp + 4) & MASK32

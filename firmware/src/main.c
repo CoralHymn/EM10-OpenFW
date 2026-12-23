@@ -1,7 +1,9 @@
 #include "em10.h"
 
-#ifdef EM10_CAMERA_PROFILE
+#if defined(EM10_CAMERA_PROFILE)
 #include "camera.h"
+#elif defined(EM10_INTERRUPT_PROFILE)
+#include "interrupt.h"
 #else
 static void uart_putc(char value)
 {
@@ -46,8 +48,10 @@ static void timer_selftest(void)
 
 int firmware_main(void)
 {
-#ifdef EM10_CAMERA_PROFILE
+#if defined(EM10_CAMERA_PROFILE)
     return camera_main();
+#elif defined(EM10_INTERRUPT_PROFILE)
+    return interrupt_main();
 #else
     int result;
 

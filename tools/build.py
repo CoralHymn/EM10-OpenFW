@@ -21,7 +21,17 @@ from tools.elf_image import PF_R, PF_W, PF_X, parse_elf
 SELFTEST_VERSION = "0.0.1-dev"
 CAMERA_VERSION = "0.0.2-dev"
 VERSION = SELFTEST_VERSION
-PROFILE_VERSIONS = {"selftest": SELFTEST_VERSION, "camera": CAMERA_VERSION}
+PROFILE_VERSIONS = {
+    "selftest": SELFTEST_VERSION,
+    "camera": CAMERA_VERSION,
+    "interrupt": CAMERA_VERSION,
+}
+PROFILE_SUFFIXES = {"selftest": "", "camera": "-camera", "interrupt": "-interrupt"}
+PROFILE_MANIFESTS = {
+    "selftest": "manifest.json",
+    "camera": "manifest-camera.json",
+    "interrupt": "manifest-interrupt.json",
+}
 DEFAULT_PREFIX = "/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-"
 
 
@@ -160,7 +170,7 @@ def build(clean: bool = True, prefix: str | None = None, profile: str = "selftes
 
     output = ROOT / "build"
     output.mkdir(exist_ok=True)
-    suffix = "" if profile == "selftest" else "-camera"
+    suffix = PROFILE_SUFFIXES[profile]
     shutil.copy2(elf_path, output / f"firmware{suffix}.elf")
     shutil.copy2(map_path, output / f"firmware{suffix}.map")
     (output / f"firmware{suffix}.efw").write_bytes(image)
@@ -176,7 +186,7 @@ def build(clean: bool = True, prefix: str | None = None, profile: str = "selftes
         "toolchain": toolchain,
         "isa_audit": isa_audit,
     }
-    manifest_name = "manifest.json" if profile == "selftest" else "manifest-camera.json"
+    manifest_name = PROFILE_MANIFESTS[profile]
     (output / manifest_name).write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",

@@ -30,6 +30,9 @@ $:
         - name: verify camera simulation
           script: python3 tools/camera_demo.py
 
+        - name: verify timer interrupts
+          script: python3 tools/interrupt_demo.py
+
         - name: audit repository
           script: python3 tools/audit.py
 

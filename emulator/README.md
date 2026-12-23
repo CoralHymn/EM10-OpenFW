@@ -1,6 +1,6 @@
 # 模拟器
 
-本目录包含 MN103S 开发模拟器和合成相机设备模型。
+本目录包含 MN103S 开发模拟器、定时器中断模型和合成相机设备模型。
 
 ## 运行固件
 
@@ -22,6 +22,12 @@ python emulator/em10emu.py build/firmware-camera.efw --camera --frames-dir build
 python tools/camera_demo.py
 ```
 
+验证 Timer1 周期中断：
+
+```bash
+python tools/interrupt_demo.py
+```
+
 常用参数：
 
 | 参数 | 用途 |
@@ -39,7 +45,8 @@ python tools/camera_demo.py
 | `em10emu.py` | 命令行入口 |
 | `em10/cpu.py` | MN103S 基础整数指令子集 |
 | `em10/memory.py` | 稀疏内存、地址别名、块访问和 MMIO 分发 |
-| `em10/devices.py` | UART、轮询定时器和 CPUM |
+| `em10/devices.py` | UART 和 CPUM |
+| `em10/interrupt.py` | IVAR、GxICR、IAGR、CPU0 路由和 Timer1 |
 | `em10/camera.py` | DCON、FE、合成传感器/ISP/显示和拍摄状态机 |
 | `em10/scenario.py` | 确定性场景与按键事件 |
 | `em10/frame.py` | RGB 帧哈希和 PNG 输出 |

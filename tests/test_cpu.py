@@ -87,6 +87,50 @@ class CpuTests(unittest.TestCase):
         self.assertEqual(cpu.a[3], 0x12345678)
         self.assertEqual(cpu.sp, 0x2004)
 
+    def test_movm_other_restores_general_registers(self) -> None:
+        cpu = self.make_cpu(bytes([0xCF, 0xF8, 0xCE, 0xF8]))
+        cpu.d[0] = 0x11111111
+        cpu.d[1] = 0x22222222
+        cpu.d[2] = 0x33333333
+        cpu.d[3] = 0x44444444
+        cpu.a[0] = 0x55555555
+        cpu.a[1] = 0x66666666
+        cpu.a[2] = 0x77777777
+        cpu.a[3] = 0x88888888
+        cpu.mdr = 0x99999999
+        cpu.lir = 0xAAAAAAAA
+        cpu.lar = 0xBBBBBBBB
+        cpu.step()
+        cpu.step()
+        self.assertEqual(cpu.d, [0x11111111, 0x22222222, 0x33333333, 0x44444444])
+        self.assertEqual(cpu.a, [0x55555555, 0x66666666, 0x77777777, 0x88888888])
+        self.assertEqual(cpu.mdr, 0x99999999)
+        self.assertEqual(cpu.lir, 0xAAAAAAAA)
+        self.assertEqual(cpu.lar, 0xBBBBBBBB)
+        self.assertEqual(cpu.sp, 0x2800)
+
+    def test_halfword_extension_and_immediate_bitwise(self) -> None:
+        cpu = self.make_cpu(bytes([0x18, 0x1C, 0xFA, 0xE0, 0xFF, 0x00]))
+        cpu.d[0] = 0x0000ABCD
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0xFFFFABCD)
+        cpu.d[0] = 0x12345678
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0x5678)
+        cpu.d[0] = 0x12345678
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0x78)
+
+    def test_absolute_word_load_and_store(self) -> None:
+        cpu = self.make_cpu(bytes.fromhex("fc a4 00 30 00 00 fc 81 00 30 00 00"))
+        cpu.memory.map_region(0x3000, bytes(4), name="data")
+        cpu.memory.write(0x3000, 4, 0x12345678)
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0x12345678)
+        cpu.d[0] = 0xAABBCCDD
+        cpu.step()
+        self.assertEqual(cpu.memory.read(0x3000, 4), 0xAABBCCDD)
+
     def test_rejects_unknown_and_am33_instructions(self) -> None:
         with self.assertRaises(CpuFault):
             self.make_cpu(bytes([0xFF])).step()

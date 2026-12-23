@@ -35,12 +35,15 @@ REQUIRED_FILES = (
     "docs/verification.md",
     "emulator/em10emu.py",
     "emulator/em10/camera.py",
+    "emulator/em10/interrupt.py",
     "emulator/em10/scenario.py",
     "emulator/scenarios/camera-demo.json",
     "firmware/src/main.c",
     "firmware/src/camera_main.c",
+    "firmware/src/interrupt_main.c",
     "protocol/emfw.py",
     "tools/camera_demo.py",
+    "tools/interrupt_demo.py",
     "tools/ci/install-toolchain.sh",
 )
 

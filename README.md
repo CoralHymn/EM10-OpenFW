@@ -27,7 +27,7 @@
 
 ## 功能特性
 
-- **MN103S 模拟器**：支持基础整数指令、稀疏内存、UART、轮询定时器和 CPUM 停机。
+- **MN103S 模拟器**：支持基础整数指令、稀疏内存、UART、Timer1 中断、IVAR/GxICR、`rti` 和 CPUM 停机。
 - **相机运行模拟**：提供 DCON/FE 开发子集、按键队列、合成传感器/ISP、对焦、拍摄、回放和 PNG 帧导出。
 - **EMFW/1 协议**：提供镜像封装、解析、边界检查和 CRC32 校验。
 - **开放固件**：保留最小自检 profile，并提供独立相机运行 profile。
@@ -109,6 +109,14 @@ python tools/camera_demo.py
 
 预期生成 `build/camera/` 下的预览、对焦、拍摄和回放 PNG，以及 `simulation.json`。相机 profile 使用独立镜像 `build/firmware-camera.efw`，不改变默认固件和发布协议。详见[相机运行模拟](docs/camera-simulation.md)。
 
+### 验证定时器中断
+
+```bash
+python tools/interrupt_demo.py
+```
+
+该命令交叉编译 `build/firmware-interrupt.efw`，验证 Timer1 IRQ 58、5 次中断和 `rti` 返回。详见[中断与定时器](docs/interrupts.md)。
+
 ## 文档
 
 | 文档 | 内容 |
@@ -118,6 +126,7 @@ python tools/camera_demo.py
 | [构建](docs/build.md) | 工具链、构建流程和构建产物 |
 | [验证](docs/verification.md) | 单元测试、固件联调、相机场景和发布门槛 |
 | [相机运行模拟](docs/camera-simulation.md) | 相机设备模型、场景、寄存器与输出 |
+| [中断与定时器](docs/interrupts.md) | IVAR、GxICR、Timer1、ISR 和 rti |
 | [路线图](docs/roadmap.md) | 当前版本目标与后续开发计划 |
 | [完整文档索引](docs/README.md) | 全部项目文档 |
 

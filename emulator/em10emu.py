@@ -65,6 +65,7 @@ def main() -> int:
                     "cycles": result.cycles,
                     "output": result.output.decode("utf-8", errors="replace"),
                     "camera": result.camera,
+                    "interrupts": result.interrupts,
                 },
                 ensure_ascii=False,
                 indent=2,
