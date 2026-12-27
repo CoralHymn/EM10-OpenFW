@@ -17,7 +17,7 @@ from tools.build import BuildError, build
 
 MAX_INSTRUCTIONS = 100_000
 EXPECTED_OUTPUT = (
-    "EM10-OpenFW 0.0.2-dev interrupts\n"
+    "EM10-OpenFW 0.1.0-dev interrupts\n"
     "irq init\n"
     "irq OK\n"
 )

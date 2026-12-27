@@ -13,7 +13,7 @@
 #define EM10_RESULT 0x8044u
 
 #ifndef EM10_VERSION
-#define EM10_VERSION "0.0.2-dev"
+#define EM10_VERSION "0.1.0-dev"
 #endif
 
 int firmware_main(void);

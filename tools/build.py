@@ -17,25 +17,51 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from protocol.emfw import SEG_EXECUTE, SEG_READ, SEG_WRITE, Segment, pack_image
+from tools.capabilities import existing_build_targets, validate_contract
 from tools.elf_image import PF_R, PF_W, PF_X, parse_elf
-
-VERSION = "0.0.2-dev"
-PROFILE_VERSIONS = {
-    "selftest": VERSION,
-    "camera": VERSION,
-    "interrupt": VERSION,
-}
-PROFILE_SUFFIXES = {"selftest": "", "camera": "-camera", "interrupt": "-interrupt"}
-PROFILE_MANIFESTS = {
-    "selftest": "manifest.json",
-    "camera": "manifest-camera.json",
-    "interrupt": "manifest-interrupt.json",
-}
-DEFAULT_PREFIX = "/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-"
 
 
 class BuildError(RuntimeError):
     """构建失败。"""
+
+
+CONTRACT = validate_contract()
+VERSION = CONTRACT["version"]
+
+
+def _firmware_targets() -> dict[str, dict[str, object]]:
+    return {
+        target["profile"]: target
+        for _identifier, target in existing_build_targets(CONTRACT)
+        if target["kind"] == "firmware"
+    }
+
+
+def profile_artifacts(profile: str) -> dict[str, str]:
+    target = _firmware_targets().get(profile)
+    if target is None:
+        raise BuildError(f"未知构建 profile {profile}")
+    outputs = target["outputs"]
+    image = next((value for value in outputs if value.endswith(".efw")), None)
+    manifest = next(
+        (value for value in outputs if Path(value).name.startswith("manifest") and value.endswith(".json")),
+        None,
+    )
+    if image is None or manifest is None:
+        raise BuildError(f"profile {profile} 缺少镜像或清单输出声明")
+    return {"image": image, "manifest": manifest}
+
+
+PROFILE_VERSIONS = {profile: VERSION for profile in _firmware_targets()}
+PROFILE_SUFFIXES = {
+    profile: Path(profile_artifacts(profile)["image"]).stem.removeprefix("firmware")
+    for profile in PROFILE_VERSIONS
+}
+PROFILE_MANIFESTS = {
+    profile: Path(profile_artifacts(profile)["manifest"]).name
+    for profile in PROFILE_VERSIONS
+}
+DEFAULT_PREFIX = "/mnt/d/EM10-firmware/em10-fw/xbin/bin/mn10300-elf-"
 
 
 def _wsl_path(path: Path) -> str:
@@ -183,12 +209,15 @@ def build(clean: bool = True, prefix: str | None = None, profile: str = "selftes
         [_to_protocol_segment(segment) for segment in elf.segments],
     )
 
-    output = ROOT / "build"
-    output.mkdir(exist_ok=True)
-    suffix = PROFILE_SUFFIXES[profile]
-    shutil.copy2(elf_path, output / f"firmware{suffix}.elf")
-    shutil.copy2(map_path, output / f"firmware{suffix}.map")
-    (output / f"firmware{suffix}.efw").write_bytes(image)
+    artifacts = profile_artifacts(profile)
+    image_output = ROOT / artifacts["image"]
+    manifest_output = ROOT / artifacts["manifest"]
+    output = image_output.parent
+    output.mkdir(parents=True, exist_ok=True)
+    manifest_output.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(elf_path, image_output.with_suffix(".elf"))
+    shutil.copy2(map_path, image_output.with_suffix(".map"))
+    image_output.write_bytes(image)
 
     manifest = {
         "version": version,
@@ -201,8 +230,7 @@ def build(clean: bool = True, prefix: str | None = None, profile: str = "selftes
         "toolchain": toolchain,
         "isa_audit": isa_audit,
     }
-    manifest_name = PROFILE_MANIFESTS[profile]
-    (output / manifest_name).write_text(
+    manifest_output.write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )

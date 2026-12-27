@@ -64,4 +64,4 @@ jobs:
           generate_release_notes: false
           overwrite_files: true
           fail_on_unmatched_files: true
-          files: release/${{ steps.version.outputs.version }}/*
+          files: release/${{ steps.version.outputs.version }}/**/*

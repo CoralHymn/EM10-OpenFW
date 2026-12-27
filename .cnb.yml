@@ -65,5 +65,5 @@ v*:
           image: cnbcool/attachments:latest
           settings:
             attachments:
-              - "release/*/*"
+              - "release/**/*"
             ttl: 0

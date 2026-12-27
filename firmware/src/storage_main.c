@@ -1,4 +1,8 @@
+#include "capture.h"
+#include "em10.h"
 #include "fat32.h"
+#include "sd_controller.h"
+#include "text.h"
 
 #include <stddef.h>
 
@@ -33,4 +37,46 @@ int storage_main(block_device *device)
     }
     (void)entries;
     return result;
+}
+
+static void uart_putc(char value)
+{
+    REG8(EM10_UART_TXD) = (uint8_t)value;
+}
+
+static void uart_puts(const char *text)
+{
+    while (*text != '\0') {
+        if (*text == '\n') {
+            uart_putc('\r');
+        }
+        uart_putc(*text);
+        ++text;
+    }
+}
+
+static void zero_memory(void *buffer, size_t size)
+{
+    uint8_t *bytes = (uint8_t *)buffer;
+    size_t index;
+
+    for (index = 0u; index < size; ++index) {
+        bytes[index] = 0u;
+    }
+}
+
+int storage_profile_main(void)
+{
+    static block_device device;
+
+    uart_puts("EM10-OpenFW " EM10_VERSION " storage\n");
+    zero_memory(&device, sizeof(device));
+    if (sd_controller_init(&device) != BLOCK_DEVICE_EVIDENCE_MISSING) {
+        uart_puts("sd controller FAIL\n");
+        return 1;
+    }
+    uart_puts("sd controller=evidence-missing\n");
+    uart_puts("storage boundary OK\n");
+    uart_puts("halt\n");
+    return 0;
 }

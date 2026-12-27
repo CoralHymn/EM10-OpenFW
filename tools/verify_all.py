@@ -1,10 +1,11 @@
-"""运行单元测试、三 profile 联调和发布审计。"""
+"""按能力矩阵运行单元测试、已启用 target 和发布审计。"""
 
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 
@@ -12,43 +13,43 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.audit import audit
-from tools.build import VERSION
+from tools.build import CONTRACT, VERSION
+from tools.capabilities import evaluate_release_gate, existing_build_targets
 
 
 class VerificationError(RuntimeError):
     """总验证失败。"""
 
 
-def _run(script: str) -> None:
-    result = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / script)],
-        cwd=ROOT,
-        check=False,
-    )
+def _run(command: str) -> None:
+    arguments = shlex.split(command)
+    if not arguments:
+        raise VerificationError("能力矩阵包含空命令")
+    if Path(arguments[0]).name in {"python", "python3"}:
+        arguments[0] = sys.executable
+    result = subprocess.run(arguments, cwd=ROOT, check=False)
     if result.returncode != 0:
-        raise VerificationError(f"{script} 失败，退出码 {result.returncode}")
+        raise VerificationError(f"{command} 失败，退出码 {result.returncode}")
 
 
 def verify_all(expected_tag: str | None = None) -> dict[str, object]:
     expected_version = expected_tag.removeprefix("v") if expected_tag else VERSION
     if expected_version != VERSION:
         raise VerificationError(f"标签 {expected_tag} 与当前版本 {VERSION} 不一致")
-    steps = (
-        ("unit-tests", "test.py"),
-        ("selftest", "verify.py"),
-        ("camera", "camera_demo.py"),
-        ("interrupt", "interrupt_demo.py"),
-    )
-    for _name, script in steps:
-        _run(script)
+    _run("python tools/test.py")
+    targets = existing_build_targets(CONTRACT)
+    for identifier, target in targets:
+        _run(target["command"])
     audit_report = audit(expected_version=expected_version, expected_tag=expected_tag)
     report = {
         "passed": True,
         "version": expected_version,
         "tag": expected_tag,
         "head": audit_report["head"],
-        "steps": [name for name, _script in steps] + ["audit"],
+        "steps": ["unit-tests", *[identifier for identifier, _target in targets], "audit"],
+        "targets": [identifier for identifier, _target in targets],
         "profiles": audit_report["profiles"],
+        "release_gates": [evaluate_release_gate(CONTRACT, level) for level in (1, 2, 3)],
     }
     (ROOT / "build" / "verification-all.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n",
@@ -62,8 +63,8 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="验证 EM10-OpenFW 全部 profile")
-    parser.add_argument("--tag", help="预期发布标签，例如 v0.0.2-dev")
+    parser = argparse.ArgumentParser(description="验证 EM10-OpenFW 能力矩阵中的全部已启用 target")
+    parser.add_argument("--tag", help="预期发布标签，例如 v0.1.0-dev")
     args = parser.parse_args()
     try:
         report = verify_all(expected_tag=args.tag)

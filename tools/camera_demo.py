@@ -23,7 +23,7 @@ from protocol.emfw import parse_image
 from tools.build import BuildError, build
 
 MAX_INSTRUCTIONS = 2_500_000
-EXPECTED_PREFIX = "EM10-OpenFW 0.0.2-dev camera\ncamera init\n"
+EXPECTED_PREFIX = "EM10-OpenFW 0.1.0-dev camera\ncamera init\n"
 
 
 class CameraDemoError(RuntimeError):

@@ -1,4 +1,4 @@
-"""构建并验证 0.0.2-dev selftest 固件联调。"""
+"""构建并验证 0.1.0-dev selftest 固件联调。"""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from tools.build import VERSION, build
 
 EXPECTED_OUTPUT = (
-    "EM10-OpenFW 0.0.2-dev\n"
+    "EM10-OpenFW 0.1.0-dev\n"
     "protocol EMFW/1\n"
     "selftest OK\n"
     "timer OK\n"

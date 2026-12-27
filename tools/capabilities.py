@@ -30,6 +30,28 @@ def load_contract(path: Path | None = None) -> dict[str, Any]:
     return payload
 
 
+def existing_build_targets(payload: dict[str, Any] | None = None) -> list[tuple[str, dict[str, Any]]]:
+    """返回能力矩阵中已启用的构建与验证 target。"""
+
+    payload = load_contract() if payload is None else payload
+    return [
+        (identifier, target)
+        for identifier, target in payload["build_targets"].items()
+        if target["state"] == "existing"
+    ]
+
+
+def unverified_capabilities(payload: dict[str, Any] | None = None) -> list[dict[str, Any]]:
+    """返回尚未通过开发验证的能力，供审计和发布说明使用。"""
+
+    payload = load_contract() if payload is None else payload
+    return [
+        capability
+        for capability in payload["capabilities"]
+        if capability["status"] not in {"implemented", "simulated"}
+    ]
+
+
 def _relative_path(root: Path, value: str, label: str) -> Path:
     if not isinstance(value, str) or not value or "\\" in value:
         raise CapabilityContractError(f"{label} 必须使用 POSIX 相对路径")
@@ -248,6 +270,8 @@ def validate_contract(
             problems.append(f"profile {identifier} 状态无效")
         if profile.get("build_target") not in targets:
             problems.append(f"profile {identifier} 引用未知构建 target {profile.get('build_target')}")
+        elif profile.get("state") == "existing" and targets[profile["build_target"]].get("state") != "existing":
+            problems.append(f"profile {identifier} 的启用 target 尚未启用")
         if not isinstance(profile.get("description"), str) or not profile.get("description"):
             problems.append(f"profile {identifier} 缺少描述")
 
@@ -263,6 +287,10 @@ def validate_contract(
             problems.append(f"build target {identifier} 引用未知 profile {target.get('profile')}")
         if "command" not in target or not (target.get("command") is None or isinstance(target.get("command"), str)):
             problems.append(f"build target {identifier} command 必须是字符串或 null")
+        if target.get("state") == "existing" and not target.get("command"):
+            problems.append(f"build target {identifier} 已启用但缺少 command")
+        if target.get("state") == "planned" and target.get("command") is not None:
+            problems.append(f"build target {identifier} 尚未启用但声明了 command")
         outputs = target.get("outputs")
         if not isinstance(outputs, list) or not outputs:
             problems.append(f"build target {identifier} 必须声明 outputs")

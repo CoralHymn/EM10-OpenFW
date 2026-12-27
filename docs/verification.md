@@ -9,15 +9,15 @@ python tools/verify_all.py
 该入口依次运行：
 
 1. 全部单元测试。
-2. selftest 固件构建、加载和精确输出验证。
-3. camera 固件构建、默认场景和 PNG 导出验证。
-4. interrupt 固件构建、Timer1 IRQ 58 和 5 次中断验证。
-5. 三 profile 发布审计。
+2. 按 `capabilities.json` 运行全部已启用 target。
+3. selftest、camera、interrupt、boot、storage、hardware 固件 profile 验证。
+4. multicore 三核启动、同步和 mailbox 验证。
+5. 能力矩阵、发布门和全部已启用 target 的发布审计。
 
 发布标签验证使用：
 
 ```bash
-python tools/verify_all.py --tag v0.0.2-dev
+python tools/verify_all.py --tag v0.1.0-dev
 ```
 
 报告写入：
@@ -25,7 +25,11 @@ python tools/verify_all.py --tag v0.0.2-dev
 - `build/verification.json`：selftest 联调。
 - `build/camera/simulation.json`：相机场景。
 - `build/interrupt/simulation.json`：中断场景。
-- `build/audit.json`：三 profile 审计。
+- `build/boot/simulation.json`：启动与内存自检。
+- `build/multicore/simulation.json`：三核软件模型。
+- `build/storage/simulation.json`：SD/FAT32/拍摄文件链。
+- `build/hardware/simulation.json`：真实后端 blocked 与模拟后端。
+- `build/audit.json`：能力矩阵和已启用 target 审计。
 - `build/verification-all.json`：总验证摘要。
 
 ## 单元测试
@@ -56,7 +60,7 @@ python emulator/em10emu.py build/firmware.efw --max-instructions 200000
 预期输出：
 
 ```text
-EM10-OpenFW 0.0.2-dev
+EM10-OpenFW 0.1.0-dev
 protocol EMFW/1
 selftest OK
 timer OK
@@ -94,6 +98,20 @@ python tools/camera_demo.py
 - 最终相机状态为 `off`，固件返回 `0` 并正常停机。
 - `build/camera/simulation.json` 记录指令数、状态转换、键码和帧哈希。
 
+## v0.1.0 集成验证
+
+```bash
+python tools/boot_demo.py
+python tools/multicore_demo.py
+python tools/storage_demo.py
+python tools/hardware_demo.py
+```
+
+- boot：验证 data/BSS/stack、复位原因、内存自检和启动日志。
+- multicore：验证三核独立启动、屏障、共享计数、mailbox 和停机。
+- storage：链接块设备、FAT32、文本和拍摄模块，并验证合成 SD 拍摄文件读回摘要。
+- hardware：验证 9 个真实驱动均返回 `evidence-missing`，模拟后端不宣称实机验证。
+
 ## 阴性对照
 
 - 修改镜像任意字节必须触发 CRC32 失败。
@@ -109,24 +127,26 @@ python tools/camera_demo.py
 ## 发布审计
 
 ```bash
-python tools/audit.py --tag v0.0.2-dev
-python tools/release.py --tag v0.0.2-dev
+python tools/audit.py --tag v0.1.0-dev
+python tools/release.py --tag v0.1.0-dev
 ```
 
 `release.py` 会自行运行总验证入口。CI 中可先运行总验证入口，再复用报告打包：
 
 ```bash
-python tools/verify_all.py --tag v0.0.2-dev
-python tools/release.py --tag v0.0.2-dev --verification build/verification-all.json
+python tools/verify_all.py --tag v0.1.0-dev
+python tools/release.py --tag v0.1.0-dev --verification build/verification-all.json
 ```
 
 审计要求：
 
-- 三个 profile 的版本均为 `0.0.2-dev`。
-- 三套镜像、ELF、manifest 和验证报告齐全。
+- 已启用 profile 的版本均为 `0.1.0-dev`。
+- 能力矩阵引用有效，L1 开发门通过，L3 实机门保持阻塞。
+- 全部已启用 target 的镜像、ELF、manifest 和验证报告齐全。
 - 镜像与 ELF 摘要和 manifest 一致，报告镜像摘要和 manifest 一致。
 - 固件均返回 `0`、正常停机且场景报告通过。
-- GCC 为 14.3.0，Binutils 为 2.45，三 profile 工具链信息一致。
+- GCC 为 14.3.0，Binutils 为 2.45，firmware target 工具链信息一致。
+- 发布说明自动列出 `planned`、`partial` 和 `blocked` 能力。
 - 记录当前 HEAD、受控文件数和标签。
 - 仓库不得包含二进制产物、原厂镜像文件名或受限目录。
 - 生成发布包前工作区必须干净。
