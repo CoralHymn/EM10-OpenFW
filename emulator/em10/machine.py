@@ -21,6 +21,7 @@ class RunResult:
     output: bytes
     final_pc: int
     stop_reason: str = "halt"
+    firmware_result: int = 0
     cycles: int = 0
     camera: dict[str, object] | None = None
     interrupts: dict[str, object] | None = None
@@ -48,7 +49,7 @@ class Machine:
         self.cpum = CpumDevice()
         self.memory.map_mmio(UART_TXD, 1, self.uart)
         self.memory.map_mmio(TIMER_BASE, 0x1000, self.timer)
-        self.memory.map_mmio(CPUM, 4, self.cpum)
+        self.memory.map_mmio(CPUM, 8, self.cpum)
         for base, size in self.interrupts.mmio_regions():
             self.memory.map_mmio(base, size, self.interrupts)
         self.camera = CameraDevice(scenario) if camera else None
@@ -74,12 +75,17 @@ class Machine:
             self.cpu.step()
             self.memory.advance(1)
             cycles += 1
+        if self.cpum.halted:
+            stop_reason = "halt" if self.cpum.result == 0 else "firmware-error"
+        else:
+            stop_reason = "instruction-budget"
         return RunResult(
             halted=self.cpum.halted,
             instructions=self.cpu.instructions,
             output=bytes(self.output),
             final_pc=self.cpu.pc,
-            stop_reason="halt" if self.cpum.halted else "instruction-budget",
+            stop_reason=stop_reason,
+            firmware_result=self.cpum.result,
             cycles=cycles,
             camera=self.camera.result() if self.camera is not None else None,
             interrupts=self.interrupts.result(),

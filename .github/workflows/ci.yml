@@ -42,17 +42,5 @@ jobs:
       - name: Set toolchain prefix
         run: echo "MN10300_PREFIX=${{ runner.temp }}/mn10300/bin/mn10300-elf-" >> "$GITHUB_ENV"
 
-      - name: Unit tests
-        run: python tools/test.py
-
-      - name: Build and verify firmware
-        run: python tools/verify.py
-
-      - name: Verify camera simulation
-        run: python tools/camera_demo.py
-
-      - name: Verify timer interrupts
-        run: python tools/interrupt_demo.py
-
-      - name: Audit repository
-        run: python tools/audit.py
+      - name: Verify all profiles
+        run: python tools/verify_all.py

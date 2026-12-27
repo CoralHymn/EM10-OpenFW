@@ -55,6 +55,8 @@ def run_camera_demo(
     output = result.output.decode("utf-8", errors="replace").replace("\r\n", "\n")
     if not result.halted:
         raise CameraDemoError("相机固件未停机")
+    if result.firmware_result != 0:
+        raise CameraDemoError(f"相机固件返回错误 {result.firmware_result}")
     if not output.startswith(EXPECTED_PREFIX) or not output.endswith("power off\n"):
         raise CameraDemoError(f"相机固件输出不匹配：{output!r}")
     if output.count("capture OK\n") != expected_captures:
@@ -85,6 +87,8 @@ def run_camera_demo(
         "version": manifest["version"],
         "profile": "camera",
         "passed": True,
+        "halted": result.halted,
+        "firmware_result": result.firmware_result,
         "instructions": result.instructions,
         "cycles": result.cycles,
         "final_pc": f"0x{result.final_pc:08X}",

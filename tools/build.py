@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import subprocess
@@ -18,13 +19,11 @@ sys.path.insert(0, str(ROOT))
 from protocol.emfw import SEG_EXECUTE, SEG_READ, SEG_WRITE, Segment, pack_image
 from tools.elf_image import PF_R, PF_W, PF_X, parse_elf
 
-SELFTEST_VERSION = "0.0.1-dev"
-CAMERA_VERSION = "0.0.2-dev"
-VERSION = SELFTEST_VERSION
+VERSION = "0.0.2-dev"
 PROFILE_VERSIONS = {
-    "selftest": SELFTEST_VERSION,
-    "camera": CAMERA_VERSION,
-    "interrupt": CAMERA_VERSION,
+    "selftest": VERSION,
+    "camera": VERSION,
+    "interrupt": VERSION,
 }
 PROFILE_SUFFIXES = {"selftest": "", "camera": "-camera", "interrupt": "-interrupt"}
 PROFILE_MANIFESTS = {
@@ -97,7 +96,23 @@ def _check_toolchain(prefix: str) -> dict[str, str]:
     first_line = version.stdout.splitlines()[0] if version.stdout else ""
     if "14.3.0" not in first_line:
         raise BuildError("要求 MN10300 GCC 14.3.0")
-    return {"machine": machine.stdout.strip(), "gcc": first_line}
+    binutils = subprocess.run(
+        _tool_command("objdump", ["--version"], prefix),
+        cwd=ROOT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+        check=False,
+    )
+    binutils_line = binutils.stdout.splitlines()[0] if binutils.stdout else ""
+    if binutils.returncode != 0 or re.search(r"\b2\.45\b", binutils_line) is None:
+        raise BuildError("要求 GNU Binutils 2.45")
+    return {
+        "machine": machine.stdout.strip(),
+        "gcc": first_line,
+        "binutils": binutils_line,
+    }
 
 
 def _make_command(clean: bool, prefix: str, profile: str = "selftest") -> list[str]:

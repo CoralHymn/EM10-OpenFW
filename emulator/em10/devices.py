@@ -1,4 +1,4 @@
-"""0.0.1-dev 最小设备模型。"""
+"""EM10-OpenFW 最小设备模型。"""
 
 from __future__ import annotations
 
@@ -11,6 +11,7 @@ from .memory import MmioDevice
 UART_TXD = 0x98700018
 TIMER_COUNTDOWN = 0x98900050
 CPUM = 0x8040
+CPUM_RESULT = 0x8044
 CPUM_HALT = 0x8
 
 
@@ -32,16 +33,26 @@ class CpumDevice(MmioDevice):
 
     def __init__(self) -> None:
         self.value = 0
+        self.result = 0
         self.halted = False
 
     def read(self, address: int, size: int) -> int:
-        if address != CPUM or size != 4:
+        if size != 4:
             raise DeviceFault("CPUM 只支持 32 位访问")
-        return self.value
+        if address == CPUM:
+            return self.value
+        if address == CPUM_RESULT:
+            return self.result
+        raise DeviceFault(f"不支持的 CPUM 寄存器 0x{address:08X}")
 
     def write(self, address: int, size: int, value: int) -> None:
-        if address != CPUM or size != 4:
+        if size != 4:
             raise DeviceFault("CPUM 只支持 32 位访问")
+        if address == CPUM_RESULT:
+            self.result = value & 0xFFFFFFFF
+            return
+        if address != CPUM:
+            raise DeviceFault(f"不支持的 CPUM 寄存器 0x{address:08X}")
         self.value = value & 0xFFFFFFFF
         if self.value & CPUM_HALT:
             self.halted = True

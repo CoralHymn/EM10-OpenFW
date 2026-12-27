@@ -180,7 +180,7 @@ class InterruptController(MmioDevice):
             return 0
         if offset == 0x308:
             return self.mailbox
-        return 0
+        raise DeviceFault(f"不支持的 CPU0 中断寄存器 0x{offset:03X}")
 
     def _write_cpu_block(self, offset: int, value: int) -> None:
         if offset < NIRQ * 4:
@@ -203,6 +203,7 @@ class InterruptController(MmioDevice):
         if offset == 0x310:
             self.mailbox |= value
             return
+        raise DeviceFault(f"不支持的 CPU0 中断寄存器 0x{offset:03X}")
 
 
 class TimerDevice(MmioDevice):

@@ -21,20 +21,8 @@ $:
         - name: build toolchain
           script: bash tools/ci/install-toolchain.sh /opt/mn10300
 
-        - name: unit tests
-          script: python3 tools/test.py
-
-        - name: build and verify firmware
-          script: python3 tools/verify.py
-
-        - name: verify camera simulation
-          script: python3 tools/camera_demo.py
-
-        - name: verify timer interrupts
-          script: python3 tools/interrupt_demo.py
-
-        - name: audit repository
-          script: python3 tools/audit.py
+        - name: verify all profiles
+          script: python3 tools/verify_all.py
 
 v*:
   tag_push:
@@ -59,17 +47,11 @@ v*:
         - name: build toolchain
           script: bash tools/ci/install-toolchain.sh /opt/mn10300
 
-        - name: unit tests
-          script: python3 tools/test.py
-
-        - name: build and verify firmware
-          script: python3 tools/verify.py
-
-        - name: audit release
-          script: python3 tools/audit.py --tag "$CNB_BRANCH"
+        - name: verify all profiles
+          script: python3 tools/verify_all.py --tag "$CNB_BRANCH"
 
         - name: package release
-          script: python3 tools/release.py --tag "$CNB_BRANCH"
+          script: python3 tools/release.py --tag "$CNB_BRANCH" --verification build/verification-all.json
 
         - name: create cnb pre-release
           type: git:release

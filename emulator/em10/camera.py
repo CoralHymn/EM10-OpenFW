@@ -56,6 +56,9 @@ CAMERA_FRAME_READY = 0x68
 CAMERA_CAPTURE_READY = 0x6C
 CAMERA_DEBUG = 0x70
 
+DCON_REGISTERS = {0x00C, 0x014, 0x030, 0x038, 0x03C, 0x044, 0x048, 0x04C, 0x0A4, 0x0AC}
+FE_REGISTERS = {0x004, 0x010, 0x060, 0x0C4, 0x5A0}
+
 CTRL_ENABLE = 0x00000001
 CTRL_PREVIEW = 0x00000002
 CTRL_CAPTURE = 0x00000004
@@ -207,9 +210,14 @@ class CameraDevice(MmioDevice):
         if size != 4:
             raise DeviceFault("相机设备只支持 32 位访问")
         if DCON_BASE <= address < DCON_BASE + CAMERA_MMIO_SIZE:
-            return self._dcon.get(address - DCON_BASE, 0)
+            offset = address - DCON_BASE
+            if offset not in DCON_REGISTERS:
+                raise DeviceFault(f"不支持的 DCON 寄存器 0x{offset:03X}")
+            return self._dcon.get(offset, 0)
         if FE_BASE <= address < FE_BASE + CAMERA_MMIO_SIZE:
             offset = address - FE_BASE
+            if offset not in FE_REGISTERS:
+                raise DeviceFault(f"不支持的 FE 寄存器 0x{offset:03X}")
             if offset == 0x5A0:
                 return self._fe_line()
             return self._fe.get(offset, 0)
@@ -223,6 +231,8 @@ class CameraDevice(MmioDevice):
         value &= 0xFFFFFFFF
         if DCON_BASE <= address < DCON_BASE + CAMERA_MMIO_SIZE:
             offset = address - DCON_BASE
+            if offset not in DCON_REGISTERS:
+                raise DeviceFault(f"不支持的 DCON 寄存器 0x{offset:03X}")
             if offset == 0x014:
                 self._dcon[offset] = self._dcon.get(offset, 0) & ~value
             else:
@@ -230,6 +240,8 @@ class CameraDevice(MmioDevice):
             return
         if FE_BASE <= address < FE_BASE + CAMERA_MMIO_SIZE:
             offset = address - FE_BASE
+            if offset not in FE_REGISTERS:
+                raise DeviceFault(f"不支持的 FE 寄存器 0x{offset:03X}")
             if offset in (0x004, 0x060):
                 self._fe[offset] = self._fe.get(offset, 0) & ~value
             else:
@@ -351,7 +363,7 @@ class CameraDevice(MmioDevice):
         if offset == CAMERA_CAPTURE_STATUS:
             return self.capture_status
         if offset == CAMERA_STORAGE_STATUS:
-            return 1
+            return 0
         if offset == CAMERA_BATTERY:
             return 87
         if offset == CAMERA_LAST_KEY:

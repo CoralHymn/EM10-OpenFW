@@ -38,6 +38,9 @@ _start:
     call _firmware_main,[],0
     add 12,sp
 
+    mov 0x8044,a0
+    mov d0,(a0)
+
     mov 0x8040,a0
     mov 0x8,d0
     mov d0,(a0)

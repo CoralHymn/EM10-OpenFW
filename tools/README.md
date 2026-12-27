@@ -2,11 +2,14 @@
 
 | 工具 | 用途 |
 |---|---|
-| `build.py` | 编译固件并生成 EMFW 镜像 |
-| `test.py` | 运行全部单元测试和联调测试 |
-| `verify.py` | 构建并验证真实固件输出 |
-| `audit.py` | 检查仓库泄漏、版本和构建摘要 |
-| `release.py` | 生成与标签匹配的发布清单 |
+| `verify_all.py` | 运行单元测试、三 profile 联调和三 profile 发布审计 |
+| `build.py` | 编译指定 profile 并生成 EMFW 镜像 |
+| `test.py` | 运行全部单元测试 |
+| `verify.py` | 构建并验证 selftest 固件输出 |
+| `camera_demo.py` | 构建并验证合成相机场景 |
+| `interrupt_demo.py` | 构建并验证 Timer1 中断场景 |
+| `audit.py` | 检查仓库泄漏、三 profile 摘要、报告和工具链版本 |
+| `release.py` | 生成包含三 profile 的发布清单与发布包 |
 | `ci/install-toolchain.sh` | 从 GNU 官方源码构建固定版本 MN103S 工具链 |
 
-工具只使用 Python 标准库和固定版本 MN103S 交叉工具链。
+工具只使用 Python 标准库和固定版本 MN103S 交叉工具链。提交前运行 `python tools/verify_all.py`。

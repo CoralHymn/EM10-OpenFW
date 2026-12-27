@@ -34,11 +34,12 @@ python tools/test.py
 python tools/verify.py
 python tools/camera_demo.py
 python tools/interrupt_demo.py
+python tools/verify_all.py
 ```
 
 构建流程：
 
-1. 检查交叉工具链目标与版本
+1. 检查交叉工具链目标、GCC 14.3.0 和 Binutils 2.45
 2. 调用 `firmware/Makefile`
 3. 解析 MN10300 ELF32 可加载段
 4. 生成 `EMFW/1` 镜像
@@ -63,5 +64,7 @@ python tools/interrupt_demo.py
 | `build/manifest-interrupt.json` | 中断 profile 构建清单 |
 | `build/camera/` | 相机场景 PNG、状态报告和清单 |
 | `build/interrupt/` | 中断场景状态报告和清单 |
+| `build/verification-all.json` | 单元测试、三 profile 联调和审计摘要 |
+| `build/audit.json` | HEAD、受控文件数、工具链和三 profile 摘要审计 |
 
-构建目录不入库。
+三个 profile 的版本均为 `0.0.2-dev`。构建目录不入库。

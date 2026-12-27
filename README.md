@@ -1,7 +1,7 @@
 # EM10-OpenFW
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.0.1--dev-orange.svg)](docs/release-0.0.1-dev.md)
+[![Version](https://img.shields.io/badge/version-0.0.2--dev-orange.svg)](docs/roadmap.md)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#快速开始)
 
 面向 Olympus OM-D E-M10 Mark I（机身代码 E113）的开放固件研究与开发工程。
@@ -21,7 +21,7 @@
 
 ## 项目状态
 
-已发布 `0.0.1-dev`，包含 MN103S 开发模拟器、`EMFW/1` 镜像协议、最小开放固件及配套构建与验证工具。当前开发分支新增 `0.0.2-dev` 相机 profile，可运行预览、对焦、拍摄和回放场景。
+已发布 `0.0.1-dev`。当前 HEAD 为 `0.0.2-dev`，包含 MN103S 开发模拟器、`EMFW/1` 镜像协议，以及 selftest、相机和定时器中断三个固件 profile。相机 profile 可运行预览、对焦、拍摄和回放场景，中断 profile 可验证 Timer1 IRQ 58 与 `rti` 返回。
 
 后续开发计划见[路线图](docs/roadmap.md)。在恢复路径、NAND 更新和存储规范完成验证之前，本项目不提供实机刷写支持。
 
@@ -76,12 +76,10 @@ cd EM10-OpenFW
 在仓库根目录执行：
 
 ```bash
-python tools/build.py
-python tools/test.py
-python tools/verify.py
+python tools/verify_all.py
 ```
 
-`verify.py` 会重新构建固件，并在模拟器中检查镜像加载、自检输出和停机结果。
+总验证入口会运行单元测试，构建并验证 selftest、camera、interrupt 三个 profile，然后审计三套镜像、manifest、验证报告、摘要和工具链版本。
 
 ### 运行模拟器
 
@@ -92,7 +90,7 @@ python emulator/em10emu.py build/firmware.efw
 预期输出：
 
 ```text
-EM10-OpenFW 0.0.1-dev
+EM10-OpenFW 0.0.2-dev
 protocol EMFW/1
 selftest OK
 timer OK
@@ -137,8 +135,7 @@ python tools/interrupt_demo.py
 提交前请运行：
 
 ```bash
-python tools/test.py
-python tools/verify.py
+python tools/verify_all.py
 ```
 
 请确保变更包含必要的测试并同步更新相关文档。仓库不接受原厂固件、Mask ROM、stage1、stage2、设备转储、原厂字体和资源，也不接受二进制构建产物。

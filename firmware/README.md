@@ -19,4 +19,4 @@ python tools/build.py --profile camera
 python tools/build.py --profile interrupt
 ```
 
-固件通过 `EMFW/1` 协议加载，不包含原厂字节或资源。相机控制块是项目自定义开发 ABI，不是原厂寄存器接口。
+三个 profile 的版本均为 `0.0.2-dev`。固件通过 `EMFW/1` 协议加载，不包含原厂字节或资源。启动代码将 `firmware_main` 的返回值写入项目自定义结果寄存器 `0x8044`，模拟器据此区分正常停机与固件错误停机。相机控制块是项目自定义开发 ABI，不是原厂寄存器接口。

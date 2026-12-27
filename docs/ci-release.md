@@ -2,76 +2,83 @@
 
 ## Push 检查
 
-GitHub 与 CNB 在分支 `push` 时运行检查流程：
+GitHub 与 CNB 在分支 `push` 时运行同一总验证入口：
 
-- 构建或复用 MN103S 工具链
-- 运行单元测试
-- 交叉编译并验证固件
-- 构建并验证相机场景
-- 构建并验证 Timer1 中断
-- 审计仓库与构建产物
+```bash
+python tools/verify_all.py
+```
+
+流程覆盖：
+
+- 构建或复用 MN103S 工具链。
+- 运行单元测试。
+- 交叉编译并验证 selftest、camera、interrupt 三个 profile。
+- 审计三套镜像、ELF、manifest、场景报告、摘要和工具链。
+- 记录当前 HEAD 和受控文件数。
 
 Push 检查不创建 Release。
 
 ## 发布触发
 
-GitHub 与 CNB 都在推送 `v*` 标签时触发发布流程。
-
-两个平台独立创建 Release，互不同步，均设置为 Pre-release。
+GitHub 与 CNB 都在推送 `v*` 标签时触发发布流程。两个平台独立创建 Release，互不同步，均设置为 Pre-release。
 
 ## 发布流程
 
-1. 安装构建依赖
-2. 从 GNU 官方源码构建 MN103S 工具链
-3. 运行单元测试
-4. 交叉编译并验证固件
-5. 审计标签版本、ISA 和仓库内容
-6. 生成本地发布包
-7. 创建 Pre-release 并上传附件
+1. 安装构建依赖。
+2. 从 GNU 官方源码构建 MN103S 工具链。
+3. 运行总验证入口并校验标签版本。
+4. 复用总验证报告生成发布包。
+5. 创建 Pre-release 并上传附件。
+
+GitHub 与 CNB 使用相同命令：
+
+```bash
+python tools/verify_all.py --tag "$RELEASE_TAG"
+python tools/release.py --tag "$RELEASE_TAG" --verification build/verification-all.json
+```
 
 ## 工具链
 
 CI 固定构建：
 
-- GNU Binutils 2.45
-- MN10300 GCC 14.3.0
+- GNU Binutils 2.45。
+- MN10300 GCC 14.3.0。
 
-源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 使用 `docker.volumes` 节点缓存。缓存命中时直接复用工具链，缓存缺失时自动重新构建。
+源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 使用 `docker.volumes` 节点缓存。构建入口再次检查 GCC 与 Binutils 版本，并把两者写入三个 profile 的 manifest。
 
-工具链目录带有构建签名。脚本、Binutils 或 GCC 版本变化时，缓存自动失效并重新构建。
-
-CNB 节点缓存不保证跨节点命中。如果需要所有节点共享同一份工具链，可以后续改为 `docker:cache` 缓存镜像。
+工具链目录带有构建签名。脚本、Binutils 或 GCC 版本变化时，缓存自动失效并重新构建。CNB 节点缓存不保证跨节点命中。
 
 ## 发布附件
 
-- `firmware.efw`
-- `firmware.elf`
-- `firmware.map`
-- `manifest.json`
-- `verification.json`
-- `audit.json`
-- `release-manifest.json`
-- `RELEASE_NOTES.md`
-- `SHA256SUMS`
-- 源码 ZIP
-- `LICENSE`
-- `NOTICE`
+三个 profile 的镜像和清单：
+
+- `firmware.efw`、`firmware.elf`、`firmware.map`、`manifest.json`。
+- `firmware-camera.efw`、`firmware-camera.elf`、`firmware-camera.map`、`manifest-camera.json`。
+- `firmware-interrupt.efw`、`firmware-interrupt.elf`、`firmware-interrupt.map`、`manifest-interrupt.json`。
+
+验证与发布元数据：
+
+- `verification.json`。
+- `verification-all.json`。
+- `camera-simulation.json`。
+- `interrupt-simulation.json`。
+- `audit.json`。
+- `release-manifest.json`。
+- `RELEASE_NOTES.md`。
+- `SHA256SUMS`。
+- 源码 ZIP。
+- `LICENSE`。
+- `NOTICE`。
 
 ## 权限
 
-GitHub 工作流需要 `contents: write`，用于创建 Release 和上传附件。
-
-CNB 使用内置 `git:release` 和 `cnbcool/attachments`，需要当前账号具有目标仓库的标签与发布权限。
+GitHub 工作流需要 `contents: write`，用于创建 Release 和上传附件。CNB 使用内置 `git:release` 和 `cnbcool/attachments`，需要当前账号具有目标仓库的标签与发布权限。
 
 ## 本地复现
 
 ```bash
-python tools/test.py
-python tools/verify.py
-python tools/camera_demo.py
-python tools/interrupt_demo.py
-python tools/audit.py --tag v0.0.1-dev
-python tools/release.py --tag v0.0.1-dev
+python tools/verify_all.py --tag v0.0.2-dev
+python tools/release.py --tag v0.0.2-dev --verification build/verification-all.json
 ```
 
-标签必须去掉前缀 `v` 后与 `build/manifest.json` 的版本一致。
+`release.py` 在工作区干净时才会生成发布包。标签去掉前缀 `v` 后必须与三个 profile 的版本一致。

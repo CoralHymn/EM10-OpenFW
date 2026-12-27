@@ -62,6 +62,7 @@ def main() -> int:
                     "instructions": result.instructions,
                     "final_pc": f"0x{result.final_pc:08X}",
                     "stop_reason": result.stop_reason,
+                    "firmware_result": result.firmware_result,
                     "cycles": result.cycles,
                     "output": result.output.decode("utf-8", errors="replace"),
                     "camera": result.camera,
@@ -83,7 +84,9 @@ def main() -> int:
                 f"相机状态：{result.camera['state']}，帧 {result.camera['frames']}，拍摄 {result.camera['captures']}",
                 file=sys.stderr,
             )
-    return 0 if result.halted else 2
+    if not result.halted:
+        return 2
+    return 0 if result.firmware_result == 0 else 3
 
 
 if __name__ == "__main__":

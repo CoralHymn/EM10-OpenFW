@@ -38,6 +38,8 @@ def run_interrupt_demo(
     output = result.output.decode("utf-8", errors="replace").replace("\r\n", "\n")
     if not result.halted:
         raise InterruptDemoError("中断固件未停机")
+    if result.firmware_result != 0:
+        raise InterruptDemoError(f"中断固件返回错误 {result.firmware_result}")
     if output != EXPECTED_OUTPUT:
         raise InterruptDemoError(f"中断固件输出不匹配：{output!r}")
     interrupts = result.interrupts
@@ -55,6 +57,8 @@ def run_interrupt_demo(
         "version": manifest["version"],
         "profile": "interrupt",
         "passed": True,
+        "halted": result.halted,
+        "firmware_result": result.firmware_result,
         "instructions": result.instructions,
         "cycles": result.cycles,
         "final_pc": f"0x{result.final_pc:08X}",

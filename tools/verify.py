@@ -1,4 +1,4 @@
-"""构建并验证 0.0.1-dev 固件联调。"""
+"""构建并验证 0.0.2-dev selftest 固件联调。"""
 
 from __future__ import annotations
 
@@ -10,10 +10,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.build import build
+from tools.build import VERSION, build
 
 EXPECTED_OUTPUT = (
-    "EM10-OpenFW 0.0.1-dev\n"
+    "EM10-OpenFW 0.0.2-dev\n"
     "protocol EMFW/1\n"
     "selftest OK\n"
     "timer OK\n"
@@ -27,7 +27,7 @@ class VerificationError(RuntimeError):
 
 
 def verify() -> dict[str, object]:
-    build()
+    manifest = build()
     result = subprocess.run(
         [
             sys.executable,
@@ -49,15 +49,20 @@ def verify() -> dict[str, object]:
     output = payload["output"].replace("\r\n", "\n")
     if not payload["halted"]:
         raise VerificationError("固件未停机")
+    if payload["firmware_result"] != 0:
+        raise VerificationError(f"固件返回错误 {payload['firmware_result']}")
     if payload["instructions"] > MAX_INSTRUCTIONS:
         raise VerificationError("固件超出指令预算")
     if output != EXPECTED_OUTPUT:
         raise VerificationError(f"固件输出不匹配：{output!r}")
 
     report = {
-        "version": "0.0.1-dev",
+        "version": VERSION,
+        "profile": "selftest",
         "passed": True,
         "halted": payload["halted"],
+        "firmware_result": payload["firmware_result"],
+        "image_sha256": manifest["image_sha256"],
         "instructions": payload["instructions"],
         "final_pc": payload["final_pc"],
         "output": output,

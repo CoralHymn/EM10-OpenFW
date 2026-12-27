@@ -42,17 +42,11 @@ jobs:
       - name: Set toolchain prefix
         run: echo "MN10300_PREFIX=${{ runner.temp }}/mn10300/bin/mn10300-elf-" >> "$GITHUB_ENV"
 
-      - name: Unit tests
-        run: python tools/test.py
-
-      - name: Build and verify firmware
-        run: python tools/verify.py
-
-      - name: Audit release
-        run: python tools/audit.py --tag "$GITHUB_REF_NAME"
+      - name: Verify all profiles
+        run: python tools/verify_all.py --tag "$GITHUB_REF_NAME"
 
       - name: Package release
-        run: python tools/release.py --tag "$GITHUB_REF_NAME"
+        run: python tools/release.py --tag "$GITHUB_REF_NAME" --verification build/verification-all.json
 
       - name: Read release version
         id: version

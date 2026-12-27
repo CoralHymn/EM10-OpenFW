@@ -16,6 +16,7 @@ from emulator.em10.camera import (
     CAMERA_KEY_STATUS,
     CAMERA_LAST_CAPTURE_HASH,
     CAMERA_STATE,
+    CAMERA_STORAGE_STATUS,
     CTRL_CAPTURE,
     CTRL_ENABLE,
     CTRL_PREVIEW,
@@ -154,6 +155,14 @@ class CameraTests(unittest.TestCase):
             camera.read(CAMERA_BASE + 0x300, 4)
         with self.assertRaises(DeviceFault):
             camera.write(CAMERA_BASE + CAMERA_STATE, 4, 1)
+        with self.assertRaises(DeviceFault):
+            camera.read(DCON_BASE + 0x300, 4)
+        with self.assertRaises(DeviceFault):
+            camera.write(FE_BASE + 0x300, 4, 1)
+
+    def test_storage_is_not_ready_without_storage_model(self) -> None:
+        _memory, camera = self.make_camera()
+        self.assertEqual(camera.read(CAMERA_BASE + CAMERA_STORAGE_STATUS, 4), 0)
 
     def test_scenario_rejects_bad_events_and_ranges(self) -> None:
         with self.assertRaises(ScenarioError):

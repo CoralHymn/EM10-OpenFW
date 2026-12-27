@@ -1,4 +1,4 @@
-/* EM10-OpenFW 0.0.1-dev 复位入口。 */
+/* EM10-OpenFW 0.0.2-dev 复位入口。 */
 
     .section .text.start,"ax"
     .global _start
@@ -24,6 +24,9 @@ _start:
     add -12,sp
     call _firmware_main,[],0
     add 12,sp
+
+    mov 0x8044,a0
+    mov d0,(a0)
 
     mov 0x8040,a0
     mov 0x8,d0

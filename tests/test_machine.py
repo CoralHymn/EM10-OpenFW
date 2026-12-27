@@ -2,6 +2,11 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 from emulator.em10.machine import Machine
@@ -38,7 +43,54 @@ class MachineTests(unittest.TestCase):
         )
         result = Machine(parse_image(self.make_image(code))).run()
         self.assertTrue(result.halted)
+        self.assertEqual(result.stop_reason, "halt")
+        self.assertEqual(result.firmware_result, 0)
         self.assertEqual(result.output, b"H")
+
+    def test_firmware_error_halt(self) -> None:
+        code = bytes.fromhex(
+            "fc dc 44 80 00 00"
+            "80 07"
+            "60"
+            "24 40 80"
+            "80 08"
+            "60"
+        )
+        result = Machine(parse_image(self.make_image(code))).run()
+        self.assertTrue(result.halted)
+        self.assertEqual(result.stop_reason, "firmware-error")
+        self.assertEqual(result.firmware_result, 7)
+
+    def test_cli_returns_nonzero_for_firmware_error(self) -> None:
+        code = bytes.fromhex(
+            "fc dc 44 80 00 00"
+            "80 07"
+            "60"
+            "24 40 80"
+            "80 08"
+            "60"
+        )
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temporary:
+            image = Path(temporary) / "error.efw"
+            image.write_bytes(self.make_image(code))
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(root / "emulator" / "em10emu.py"),
+                    str(image),
+                    "--json",
+                ],
+                cwd=root,
+                text=True,
+                encoding="utf-8",
+                capture_output=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 3)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["stop_reason"], "firmware-error")
+        self.assertEqual(payload["firmware_result"], 7)
 
     def test_instruction_budget(self) -> None:
         code = bytes.fromhex("ca 00")

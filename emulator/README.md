@@ -38,6 +38,8 @@ python tools/interrupt_demo.py
 | `--scenario` | 自定义相机场景 JSON |
 | `--frames-dir` | 导出相机状态 PNG 帧 |
 
+`--json` 输出包含 `firmware_result` 和 `stop_reason`。退出码 `0` 表示固件正常停机，`2` 表示指令预算耗尽，`3` 表示固件返回错误后停机。
+
 ## 模块
 
 | 文件 | 内容 |

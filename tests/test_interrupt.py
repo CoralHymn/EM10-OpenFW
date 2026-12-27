@@ -5,6 +5,7 @@ from __future__ import annotations
 import unittest
 
 from emulator.em10.cpu import CPU, PSW_IE
+from emulator.em10.errors import DeviceFault
 from emulator.em10.interrupt import (
     CPU0_BLOCK,
     GICR_BASE,
@@ -55,6 +56,13 @@ class InterruptTests(unittest.TestCase):
         timer.write(TIMER_IST, 4, 1)
         self.assertEqual(events[-1], (58, False))
         self.assertEqual(timer.read(TIMER_IST, 4), 0)
+
+    def test_unknown_cpu_block_register_fails(self) -> None:
+        controller = InterruptController()
+        with self.assertRaises(DeviceFault):
+            controller.read(CPU0_BLOCK + 0x400, 4)
+        with self.assertRaises(DeviceFault):
+            controller.write(CPU0_BLOCK + 0x400, 4, 0)
 
     def test_cpu_takes_and_returns_from_interrupt(self) -> None:
         memory = Memory()
