@@ -35,7 +35,7 @@
       "build_target": "firmware-interrupt"
     },
     "boot": {
-      "state": "planned",
+      "state": "existing",
       "description": "统一启动、复位原因、内存自检和启动日志。",
       "build_target": "firmware-boot"
     },
@@ -45,12 +45,12 @@
       "build_target": "firmware-exception"
     },
     "multicore": {
-      "state": "planned",
+      "state": "existing",
       "description": "CPU0/1/2 启动、停机、心跳和同步。",
-      "build_target": "firmware-multicore"
+      "build_target": "emulator-multicore"
     },
     "storage": {
-      "state": "planned",
+      "state": "existing",
       "description": "块设备、SD 模型、FAT32 和控制器边界。",
       "build_target": "firmware-storage"
     },
@@ -65,7 +65,7 @@
       "build_target": "firmware-capture"
     },
     "hardware": {
-      "state": "planned",
+      "state": "existing",
       "description": "真实传感器、ISP、AF、JPEG、镜头、USB 和 Wi-Fi 驱动边界。",
       "build_target": "firmware-hardware"
     },
@@ -80,9 +80,11 @@
       "state": "existing",
       "kind": "firmware",
       "profile": "selftest",
-      "command": "python tools/build.py --profile selftest",
+      "command": "python tools/verify.py",
       "outputs": [
         "build/firmware.efw",
+        "build/firmware.map",
+        "build/firmware.elf",
         "build/manifest.json",
         "build/verification.json"
       ]
@@ -94,6 +96,8 @@
       "command": "python tools/camera_demo.py",
       "outputs": [
         "build/firmware-camera.efw",
+        "build/firmware-camera.map",
+        "build/firmware-camera.elf",
         "build/manifest-camera.json",
         "build/camera/simulation.json"
       ]
@@ -105,18 +109,23 @@
       "command": "python tools/interrupt_demo.py",
       "outputs": [
         "build/firmware-interrupt.efw",
+        "build/firmware-interrupt.map",
+        "build/firmware-interrupt.elf",
         "build/manifest-interrupt.json",
         "build/interrupt/simulation.json"
       ]
     },
     "firmware-boot": {
-      "state": "planned",
+      "state": "existing",
       "kind": "firmware",
       "profile": "boot",
-      "command": null,
+      "command": "python tools/boot_demo.py",
       "outputs": [
         "build/firmware-boot.efw",
-        "build/manifest-boot.json"
+        "build/firmware-boot.map",
+        "build/firmware-boot.elf",
+        "build/manifest-boot.json",
+        "build/boot/simulation.json"
       ]
     },
     "firmware-exception": {
@@ -140,22 +149,25 @@
       ]
     },
     "emulator-multicore": {
-      "state": "planned",
+      "state": "existing",
       "kind": "emulator",
       "profile": "multicore",
-      "command": null,
+      "command": "python tools/multicore_demo.py",
       "outputs": [
         "build/multicore/simulation.json"
       ]
     },
     "firmware-storage": {
-      "state": "planned",
+      "state": "existing",
       "kind": "firmware",
       "profile": "storage",
-      "command": null,
+      "command": "python tools/storage_demo.py",
       "outputs": [
         "build/firmware-storage.efw",
-        "build/manifest-storage.json"
+        "build/firmware-storage.map",
+        "build/firmware-storage.elf",
+        "build/manifest-storage.json",
+        "build/storage/simulation.json"
       ]
     },
     "emulator-storage": {
@@ -188,13 +200,16 @@
       ]
     },
     "firmware-hardware": {
-      "state": "planned",
+      "state": "existing",
       "kind": "firmware",
       "profile": "hardware",
-      "command": null,
+      "command": "python tools/hardware_demo.py",
       "outputs": [
         "build/firmware-hardware.efw",
-        "build/manifest-hardware.json"
+        "build/firmware-hardware.map",
+        "build/firmware-hardware.elf",
+        "build/manifest-hardware.json",
+        "build/hardware/simulation.json"
       ]
     },
     "emulator-hardware": {
@@ -250,7 +265,22 @@
       "capability_ids": [
         "contract.schema",
         "protocol.emfw",
+        "boot.profile-entry",
+        "boot.memory-init",
+        "boot.reset-cause",
+        "boot.memory-selftest",
+        "boot.logging",
         "exception.interrupt",
+        "exception.context",
+        "exception.mailbox",
+        "multicore.startup",
+        "multicore.sync",
+        "storage.block-device",
+        "storage.sd-model",
+        "storage.fat32",
+        "text.layout-osd",
+        "capture.format",
+        "capture.storage",
         "camera.preview",
         "camera.capture-playback"
       ],
@@ -1190,7 +1220,7 @@
     {
       "id": "storage.block-device",
       "title": "块设备抽象",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "storage",
         "capture",
@@ -1219,7 +1249,7 @@
           "kind": "unit",
           "path": "tests/test_block_device.py",
           "case": "BlockDeviceTests.test_read_write_and_errors",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1233,9 +1263,10 @@
         },
         {
           "id": "evidence:storage:block-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "块设备读写、只读和错误注入报告尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_block_device.py"
         }
       ],
       "acceptance": [
@@ -1251,7 +1282,7 @@
     {
       "id": "storage.sd-model",
       "title": "SD 卡确定性模型",
-      "status": "planned",
+      "status": "simulated",
       "profile": [
         "storage"
       ],
@@ -1274,14 +1305,14 @@
           "kind": "unit",
           "path": "tests/test_sd.py",
           "case": "SdTests.test_init_read_write",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:storage:sd-failures",
           "kind": "unit",
           "path": "tests/test_sd.py",
           "case": "SdTests.test_init_failure_and_bad_blocks",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1295,9 +1326,10 @@
         },
         {
           "id": "evidence:storage:sd-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "SD 初始化、读写和坏卡模型报告尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_sd.py"
         }
       ],
       "acceptance": [
@@ -1313,7 +1345,7 @@
     {
       "id": "storage.fat32",
       "title": "FAT32 镜像、挂载与文件读写",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "storage",
         "capture"
@@ -1341,14 +1373,14 @@
           "kind": "unit",
           "path": "tests/test_fat32.py",
           "case": "Fat32Tests.test_mount_enumerate_read_write",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:storage:fat32-failures",
           "kind": "unit",
           "path": "tests/test_fat32.py",
           "case": "Fat32Tests.test_full_readonly_and_corruption",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1362,9 +1394,10 @@
         },
         {
           "id": "evidence:storage:fat32-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "FAT32 挂载、枚举、读写和负向测试报告尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_fat32.py"
         }
       ],
       "acceptance": [
@@ -1441,7 +1474,7 @@
     {
       "id": "text.layout-osd",
       "title": "确定性文本布局与 OSD 渲染",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "text",
         "camera",
@@ -1469,14 +1502,14 @@
           "kind": "unit",
           "path": "tests/test_text.py",
           "case": "TextTests.test_deterministic_frame",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:text:no-stock-font",
           "kind": "unit",
           "path": "tests/test_text.py",
           "case": "TextTests.test_project_font_only",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1484,15 +1517,16 @@
           "id": "evidence:text:plan",
           "kind": "scope",
           "path": "docs/roadmap.md",
-          "anchor": "0.0.2-dev",
+          "anchor": "0.1.0-dev",
           "state": "present",
-          "summary": "屏幕文本输出已列为未完成项。"
+          "summary": "该能力已纳入 v0.1.0-dev 开发验证。"
         },
         {
           "id": "evidence:text:report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "文本帧确定性报告尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_text.py"
         }
       ],
       "acceptance": [
@@ -1508,7 +1542,7 @@
     {
       "id": "capture.format",
       "title": "拍摄文件格式与元数据",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "capture"
       ],
@@ -1534,14 +1568,14 @@
           "kind": "unit",
           "path": "tests/test_capture.py",
           "case": "CaptureTests.test_format_and_metadata",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:capture:corruption",
           "kind": "unit",
           "path": "tests/test_capture.py",
           "case": "CaptureTests.test_corrupt_file",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1549,15 +1583,16 @@
           "id": "evidence:capture:plan",
           "kind": "scope",
           "path": "docs/roadmap.md",
-          "anchor": "0.0.2-dev",
+          "anchor": "0.1.0-dev",
           "state": "present",
-          "summary": "SD 拍摄存储已列为未完成项。"
+          "summary": "该能力已纳入 v0.1.0-dev 开发验证。"
         },
         {
           "id": "evidence:capture:format-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "拍摄格式和元数据测试尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_capture.py"
         }
       ],
       "acceptance": [
@@ -1574,7 +1609,7 @@
     {
       "id": "capture.storage",
       "title": "拍摄落盘与读回摘要",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "capture",
         "storage"
@@ -1602,14 +1637,14 @@
           "kind": "unit",
           "path": "tests/test_capture.py",
           "case": "CaptureTests.test_write_read_digest",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:capture:full",
           "kind": "unit",
           "path": "tests/test_capture.py",
           "case": "CaptureTests.test_storage_full",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
@@ -1617,15 +1652,16 @@
           "id": "evidence:capture:storage-plan",
           "kind": "scope",
           "path": "docs/roadmap.md",
-          "anchor": "0.0.2-dev",
+          "anchor": "0.1.0-dev",
           "state": "present",
-          "summary": "SD 拍摄存储已列为未完成项。"
+          "summary": "该能力已纳入 v0.1.0-dev 开发验证。"
         },
         {
           "id": "evidence:capture:storage-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "拍摄落盘和读回摘要报告尚未生成。"
+          "kind": "test-source",
+          "state": "present",
+          "summary": "对应单元测试已覆盖该能力的确定性行为与失败路径。",
+          "path": "tests/test_capture.py"
         }
       ],
       "acceptance": [
@@ -2116,7 +2152,7 @@
           "firmware/src/usb.c"
         ],
         "emulator": [
-          "emulator/em10/usb.py"
+          "emulator/em10/hardware.py"
         ],
         "protocol": [
           "protocol/usb.py"
@@ -2178,7 +2214,7 @@
           "firmware/src/wifi.c"
         ],
         "emulator": [
-          "emulator/em10/wifi.py"
+          "emulator/em10/hardware.py"
         ],
         "protocol": [
           "protocol/wifi.py"

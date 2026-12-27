@@ -4,6 +4,10 @@
 #include "camera.h"
 #elif defined(EM10_INTERRUPT_PROFILE)
 #include "interrupt.h"
+#elif defined(EM10_STORAGE_PROFILE)
+int storage_profile_main(void);
+#elif defined(EM10_HARDWARE_PROFILE)
+int hardware_main(void);
 #else
 static void uart_putc(char value)
 {
@@ -52,6 +56,10 @@ int firmware_main(void)
     return camera_main();
 #elif defined(EM10_INTERRUPT_PROFILE)
     return interrupt_main();
+#elif defined(EM10_STORAGE_PROFILE)
+    return storage_profile_main();
+#elif defined(EM10_HARDWARE_PROFILE)
+    return hardware_main();
 #else
     int result;
 

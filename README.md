@@ -1,7 +1,7 @@
 # EM10-OpenFW
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.0.2--dev-orange.svg)](docs/roadmap.md)
+[![Version](https://img.shields.io/badge/version-0.1.0--dev-orange.svg)](docs/roadmap.md)
 [![Python](https://img.shields.io/badge/python-3.10%2B-blue.svg)](#快速开始)
 
 面向 Olympus OM-D E-M10 Mark I（机身代码 E113）的开放固件研究与开发工程。
@@ -21,7 +21,7 @@
 
 ## 项目状态
 
-已发布 `0.0.1-dev`。当前 HEAD 为 `0.0.2-dev`，包含 MN103S 开发模拟器、`EMFW/1` 镜像协议，以及 selftest、相机和定时器中断三个固件 profile。相机 profile 可运行预览、对焦、拍摄和回放场景，中断 profile 可验证 Timer1 IRQ 58 与 `rti` 返回。
+已发布 `0.0.1-dev`。当前 HEAD 为 `0.1.0-dev`，包含 MN103S 开发模拟器、`EMFW/1` 镜像协议，以及 selftest、camera、interrupt、boot、storage 和 hardware 固件 profile，另有 multicore 确定性验证入口。相机 profile 可运行预览、对焦、拍摄和回放场景，中断 profile 可验证 Timer1 IRQ 58 与 `rti` 返回。
 
 后续开发计划见[路线图](docs/roadmap.md)。在恢复路径、NAND 更新和存储规范完成验证之前，本项目不提供实机刷写支持。
 
@@ -31,7 +31,7 @@
 - **相机运行模拟**：提供 DCON/FE 开发子集、按键队列、合成传感器/ISP、对焦、拍摄、回放和 PNG 帧导出。
 - **存储与拍摄文件**：提供块设备故障模型、合成 SD/FAT32、项目最小字体和带 SHA-256 的拍摄落盘读回。
 - **EMFW/1 协议**：提供镜像封装、解析、边界检查和 CRC32 校验。
-- **开放固件**：保留最小自检 profile，并提供独立相机运行 profile。
+- **开放固件**：提供 selftest、camera、interrupt、boot、storage 和 hardware profile，真实硬件驱动继续保持 blocked。
 - **开发工具**：支持交叉编译、指令集审计、自动化测试、场景验证、构建摘要和发布审计。
 
 ## 项目结构
@@ -80,7 +80,7 @@ cd EM10-OpenFW
 python tools/verify_all.py
 ```
 
-总验证入口会运行单元测试，构建并验证 selftest、camera、interrupt 三个 profile，然后审计三套镜像、manifest、验证报告、摘要和工具链版本。
+总验证入口按 `capabilities.json` 运行单元测试和全部已启用 target，构建并验证 selftest、camera、interrupt、boot、storage、hardware 固件 profile 与 multicore 软件模型，然后审计镜像、manifest、验证报告、摘要、能力状态和工具链版本。
 
 ### 运行模拟器
 
@@ -91,7 +91,7 @@ python emulator/em10emu.py build/firmware.efw
 预期输出：
 
 ```text
-EM10-OpenFW 0.0.2-dev
+EM10-OpenFW 0.1.0-dev
 protocol EMFW/1
 selftest OK
 timer OK
@@ -115,6 +115,17 @@ python tools/interrupt_demo.py
 ```
 
 该命令交叉编译 `build/firmware-interrupt.efw`，验证 Timer1 IRQ 58、5 次中断和 `rti` 返回。详见[中断与定时器](docs/interrupts.md)。
+
+### 验证 v0.1.0 集成入口
+
+```bash
+python tools/boot_demo.py
+python tools/multicore_demo.py
+python tools/storage_demo.py
+python tools/hardware_demo.py
+```
+
+这些入口分别验证启动日志与内存自检、三核启动/同步/mailbox、SD/FAT32/拍摄文件链，以及真实驱动后端持续 blocked。所有入口都写入 `build/<profile>/simulation.json`。
 
 ## 文档
 

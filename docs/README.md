@@ -13,7 +13,7 @@
 | [Hardware 驱动证据](hardware-evidence.md) | SD、传感器、ISP、AF、JPEG、镜头、USB、Wi-Fi 和 NAND 的证据边界 |
 | [中断与定时器](interrupts.md) | IVAR、GxICR、Timer1、ISR 和 rti |
 | [CI 检查与发布](ci-release.md) | GitHub 与 CNB 推送检查和标签发布流程 |
-| [路线](roadmap.md) | 0.0.1-dev、0.0.2-dev 及后续版本目标 |
+| [路线](roadmap.md) | 0.0.1-dev、0.0.2-dev、0.1.0-dev 及后续版本目标 |
 | [0.0.1-dev 发布记录](release-0.0.1-dev.md) | 首个开发版的验证结果与限制 |
 | [证据](evidence.md) | 地址、参考来源和未验证项 |
 

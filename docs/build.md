@@ -30,10 +30,17 @@ export MN10300_PREFIX=/opt/mn10300/bin/mn10300-elf-
 python tools/build.py
 python tools/build.py --profile camera
 python tools/build.py --profile interrupt
+python tools/build.py --profile boot
+python tools/build.py --profile storage
+python tools/build.py --profile hardware
 python tools/test.py
 python tools/verify.py
 python tools/camera_demo.py
 python tools/interrupt_demo.py
+python tools/boot_demo.py
+python tools/multicore_demo.py
+python tools/storage_demo.py
+python tools/hardware_demo.py
 python tools/verify_all.py
 ```
 
@@ -64,7 +71,11 @@ python tools/verify_all.py
 | `build/manifest-interrupt.json` | 中断 profile 构建清单 |
 | `build/camera/` | 相机场景 PNG、状态报告和清单 |
 | `build/interrupt/` | 中断场景状态报告和清单 |
-| `build/verification-all.json` | 单元测试、三 profile 联调和审计摘要 |
-| `build/audit.json` | HEAD、受控文件数、工具链和三 profile 摘要审计 |
+| `build/boot/` | boot profile 启动与内存自检报告 |
+| `build/multicore/` | 三核启动、同步和 mailbox 报告 |
+| `build/storage/` | SD/FAT32/拍摄文件链报告 |
+| `build/hardware/` | 真实后端 blocked 与模拟后端报告 |
+| `build/verification-all.json` | 单元测试、能力矩阵 target 和审计摘要 |
+| `build/audit.json` | HEAD、受控文件数、工具链、能力状态和 target 摘要审计 |
 
-三个 profile 的版本均为 `0.0.2-dev`。构建目录不入库。
+已启用 profile 的版本均为 `0.1.0-dev`。构建目录不入库。

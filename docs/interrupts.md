@@ -1,6 +1,6 @@
 # 中断与定时器
 
-`0.0.2-dev` 中断 profile 验证 MN103S 的 IVAR、GxICR、IAGR、PSW 中断屏蔽、Timer1 周期中断和 `rti` 返回路径。
+`0.1.0-dev` 中断 profile 验证 MN103S 的 IVAR、GxICR、IAGR、PSW 中断屏蔽、Timer1 周期中断和 `rti` 返回路径。
 
 ## 运行
 

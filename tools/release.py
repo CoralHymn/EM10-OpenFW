@@ -1,4 +1,4 @@
-"""生成包含三 profile 的发布包。"""
+"""按能力矩阵生成开发发布包与自动发布说明。"""
 
 from __future__ import annotations
 
@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from tools.audit import AuditError, audit
-from tools.build import VERSION
+from tools.build import CONTRACT, VERSION
+from tools.capabilities import existing_build_targets, unverified_capabilities
 from tools.verify_all import VerificationError, verify_all
 
 
@@ -46,6 +47,46 @@ def _load_verification(path: Path) -> dict[str, object]:
     return payload
 
 
+def _verification_steps() -> list[str]:
+    return ["unit-tests", *[identifier for identifier, _target in existing_build_targets(CONTRACT)], "audit"]
+
+
+def _release_notes() -> str:
+    verified = [
+        capability
+        for capability in CONTRACT["capabilities"]
+        if capability["status"] in {"implemented", "simulated"}
+    ]
+    unverified = unverified_capabilities(CONTRACT)
+    lines = [
+        f"# EM10-OpenFW {VERSION}",
+        "",
+        "非正式开发版，仅用于开发模拟器，不用于实机刷写。",
+        "",
+        "## 已验证能力",
+        "",
+    ]
+    lines.extend(f"- `{item['id']}`：{item['title']}（{item['status']}）" for item in verified)
+    lines.extend(["", "## 未验证能力", ""])
+    if unverified:
+        lines.extend(f"- `{item['id']}`：{item['title']}（{item['status']}）" for item in unverified)
+    else:
+        lines.append("- 无")
+    lines.extend(
+        [
+            "",
+            "## 限制",
+            "",
+            f"- {CONTRACT['release_policy']['reason']}",
+            "- 真实传感器、ISP、AF、JPEG、镜头、USB、Wi-Fi、SD/NAND 控制器和次级核释放继续 blocked。",
+            "- 恢复流与 candidate 包仅保留能力契约和 target 接口，不包含其内部格式实现。",
+            "- 不包含原厂固件、资源、转储或反汇编正文。",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def release(expected_tag: str | None = None, verification_path: Path | None = None) -> Path:
     if _git_output(["status", "--porcelain"]):
         raise ReleaseError("工作区必须干净后才能生成发布包")
@@ -62,8 +103,8 @@ def release(expected_tag: str | None = None, verification_path: Path | None = No
             raise ReleaseError("总验证报告版本不匹配")
         if verification.get("head") != head:
             raise ReleaseError("总验证报告与当前 HEAD 不一致")
-        if verification.get("steps") != ["unit-tests", "selftest", "camera", "interrupt", "audit"]:
-            raise ReleaseError("总验证报告步骤不完整")
+        if verification.get("steps") != _verification_steps():
+            raise ReleaseError("总验证报告步骤与能力矩阵不一致")
     audit_report = audit(expected_version=version, expected_tag=expected_tag)
     commit = _git_output(["rev-parse", "HEAD"])
     tag = expected_tag or f"v{version}"
@@ -73,81 +114,63 @@ def release(expected_tag: str | None = None, verification_path: Path | None = No
         shutil.rmtree(output)
     output.mkdir(parents=True)
 
-    names = (
-        "firmware.efw",
-        "firmware.elf",
-        "firmware.map",
-        "manifest.json",
-        "verification.json",
-        "firmware-camera.efw",
-        "firmware-camera.elf",
-        "firmware-camera.map",
-        "manifest-camera.json",
-        "firmware-interrupt.efw",
-        "firmware-interrupt.elf",
-        "firmware-interrupt.map",
-        "manifest-interrupt.json",
-        "verification-all.json",
-        "audit.json",
-    )
-    for name in names:
-        shutil.copy2(ROOT / "build" / name, output / name)
-    shutil.copy2(ROOT / "build" / "camera" / "simulation.json", output / "camera-simulation.json")
-    shutil.copy2(
-        ROOT / "build" / "interrupt" / "simulation.json",
-        output / "interrupt-simulation.json",
-    )
+    build_root = ROOT / "build"
+    packaged: set[str] = set()
+    for _identifier, target in existing_build_targets(CONTRACT):
+        for name in target["outputs"]:
+            source = ROOT / name
+            relative = source.relative_to(build_root)
+            destination = output / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(source, destination)
+            packaged.add(relative.as_posix())
+    for name in ("verification-all.json", "audit.json"):
+        shutil.copy2(build_root / name, output / name)
+        packaged.add(name)
+    shutil.copy2(ROOT / "capabilities.json", output / "capabilities.json")
+    schema_output = output / "schema" / "capabilities.schema.json"
+    schema_output.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "schema" / "capabilities.schema.json", schema_output)
     shutil.copy2(ROOT / "LICENSE", output / "LICENSE")
     shutil.copy2(ROOT / "NOTICE", output / "NOTICE")
 
     archive = output / f"em10-openfw-{version}-source.zip"
     _git_output(["archive", "--format=zip", f"--output={archive}", "HEAD"])
 
-    notes = (
-        f"# EM10-OpenFW {version}\n\n"
-        "非正式开发版，仅用于开发模拟器，不用于实机刷写。\n\n"
-        "## 已验证能力\n\n"
-        "- EMFW/1 镜像封装、CRC32、边界检查和 MN10300/AM33 反汇编差异审计\n"
-        "- selftest：交叉编译固件完成整数自检、轮询定时器并正常停机\n"
-        "- camera：固件与合成相机模型完成预览、对焦、拍摄和回放场景\n"
-        "- interrupt：Timer1 channel 1 的 IRQ 58 路由到 level 1，ISR 处理 5 次中断并通过 rti 返回\n"
-        "- 三个 profile 的镜像、清单、验证报告和工具链摘要一致性\n\n"
-        "## 限制\n\n"
-        "- 不证明实机启动、显示、传感器、ISP、AF、镜头、存储或外设时序\n"
-        "- 相机画面、AF、JPEG 和镜头动作均为合成模型\n"
-        "- 不包含 SD、NAND、USB、Wi-Fi、三核调度、异常陷阱或完整上下文切换\n"
-        "- 不包含原厂固件、资源、转储或反汇编正文\n"
-    )
+    notes = _release_notes()
     (output / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
-    (ROOT / "build" / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
+    (build_root / "RELEASE_NOTES.md").write_text(notes, encoding="utf-8")
 
-    report_names = {
-        "selftest": "verification.json",
-        "camera": "camera-simulation.json",
-        "interrupt": "interrupt-simulation.json",
-    }
     profiles = {}
     for profile, summary in verification["profiles"].items():
-        packaged = dict(summary)
-        packaged["report"] = report_names[profile]
-        profiles[profile] = packaged
+        packaged_summary = dict(summary)
+        report = packaged_summary.get("report")
+        if isinstance(report, str) and report.startswith("build/"):
+            packaged_summary["report"] = report.removeprefix("build/")
+        profiles[profile] = packaged_summary
 
-    manifest = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((build_root / "manifest.json").read_text(encoding="utf-8"))
     manifest["tag"] = tag
     manifest["commit"] = commit
     manifest["verification"] = verification
     manifest["profiles"] = profiles
     manifest["audit"] = audit_report
+    candidate = CONTRACT["build_targets"]["candidate-package"]
+    manifest["candidate_package"] = {
+        "state": candidate["state"],
+        "outputs": candidate["outputs"],
+        "format_implemented": False,
+    }
     (output / "release-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
 
     sums: list[str] = []
-    for path in sorted(output.iterdir()):
+    for path in sorted(output.rglob("*")):
         if path.is_file() and path.name != "SHA256SUMS":
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
-            sums.append(f"{digest}  {path.name}")
+            sums.append(f"{digest}  {path.relative_to(output).as_posix()}")
     (output / "SHA256SUMS").write_text("\n".join(sums) + "\n", encoding="utf-8")
     return output
 
@@ -157,8 +180,8 @@ def main() -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     if hasattr(sys.stderr, "reconfigure"):
         sys.stderr.reconfigure(encoding="utf-8")
-    parser = argparse.ArgumentParser(description="生成 EM10-OpenFW 三 profile 发布包")
-    parser.add_argument("--tag", help="预期发布标签，例如 v0.0.2-dev")
+    parser = argparse.ArgumentParser(description="按能力矩阵生成 EM10-OpenFW 开发发布包")
+    parser.add_argument("--tag", help="预期发布标签，例如 v0.1.0-dev")
     parser.add_argument(
         "--verification",
         type=Path,

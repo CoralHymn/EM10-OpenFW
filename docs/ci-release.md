@@ -12,8 +12,8 @@ python tools/verify_all.py
 
 - 构建或复用 MN103S 工具链。
 - 运行单元测试。
-- 交叉编译并验证 selftest、camera、interrupt 三个 profile。
-- 审计三套镜像、ELF、manifest、场景报告、摘要和工具链。
+- 按能力矩阵交叉编译并验证全部已启用 firmware profile，并运行 multicore 入口。
+- 审计全部已启用 target 的镜像、ELF、manifest、场景报告、摘要、能力状态和工具链。
 - 记录当前 HEAD 和受控文件数。
 
 Push 检查不创建 Release。
@@ -44,24 +44,26 @@ CI 固定构建：
 - GNU Binutils 2.45。
 - MN10300 GCC 14.3.0。
 
-源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 使用 `docker.volumes` 节点缓存。构建入口再次检查 GCC 与 Binutils 版本，并把两者写入三个 profile 的 manifest。
+源码下载使用 HTTPS，下载后校验 SHA-256。工具链不提交到仓库，GitHub 使用 Actions Cache，CNB 使用 `docker.volumes` 节点缓存。构建入口再次检查 GCC 与 Binutils 版本，并把两者写入全部 firmware profile 的 manifest。
 
 工具链目录带有构建签名。脚本、Binutils 或 GCC 版本变化时，缓存自动失效并重新构建。CNB 节点缓存不保证跨节点命中。
 
 ## 发布附件
 
-三个 profile 的镜像和清单：
+能力矩阵中全部已启用 target 的镜像、清单和报告，包括：
 
 - `firmware.efw`、`firmware.elf`、`firmware.map`、`manifest.json`。
 - `firmware-camera.efw`、`firmware-camera.elf`、`firmware-camera.map`、`manifest-camera.json`。
 - `firmware-interrupt.efw`、`firmware-interrupt.elf`、`firmware-interrupt.map`、`manifest-interrupt.json`。
+- `firmware-boot.efw`、`firmware-storage.efw`、`firmware-hardware.efw` 及对应 ELF、map、manifest。
+- `boot/simulation.json`、`multicore/simulation.json`、`storage/simulation.json`、`hardware/simulation.json`。
 
 验证与发布元数据：
 
 - `verification.json`。
 - `verification-all.json`。
-- `camera-simulation.json`。
-- `interrupt-simulation.json`。
+- `camera/simulation.json`。
+- `interrupt/simulation.json`。
 - `audit.json`。
 - `release-manifest.json`。
 - `RELEASE_NOTES.md`。
@@ -77,8 +79,8 @@ GitHub 工作流需要 `contents: write`，用于创建 Release 和上传附件�
 ## 本地复现
 
 ```bash
-python tools/verify_all.py --tag v0.0.2-dev
-python tools/release.py --tag v0.0.2-dev --verification build/verification-all.json
+python tools/verify_all.py --tag v0.1.0-dev
+python tools/release.py --tag v0.1.0-dev --verification build/verification-all.json
 ```
 
-`release.py` 在工作区干净时才会生成发布包。标签去掉前缀 `v` 后必须与三个 profile 的版本一致。
+`release.py` 在工作区干净时才会生成发布包。标签去掉前缀 `v` 后必须与能力矩阵版本一致。

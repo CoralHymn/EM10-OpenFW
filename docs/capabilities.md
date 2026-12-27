@@ -55,4 +55,4 @@ L1 和 L2 都不是刷写许可。当前契约只覆盖开发模拟器和静态�
 - 新增能力必须先声明唯一 `id`、模块边界、target、测试、证据和验收标准。
 - 状态从 `planned` 改为 `implemented` 或 `simulated` 前，必须有 `present` 测试和证据。
 - 真实硬件能力即使完成模拟后端，也只有在受控实机证据齐全后才能进入 L3。
-- 构建、审计和发布工具由集成任务消费本契约；本文件不改变 `EMFW/1` 协议，也不授权实机连接或刷写。
+- `tools/build.py` 从已启用 firmware target 派生 profile 与产物名；`tools/verify_all.py` 按 target command 运行验证；`tools/audit.py` 审计全部已启用 target；`tools/release.py` 自动列出未验证能力并保留 candidate 包接口。本文件不改变 `EMFW/1` 协议，也不授权实机连接或刷写。
