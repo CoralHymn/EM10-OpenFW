@@ -13,6 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from emulator.em10.errors import EmulationError
 from emulator.em10.machine import Machine
+from emulator.em10.reset import ResetCause
 from emulator.em10.scenario import ScenarioError, CameraScenario, default_scenario
 from protocol.emfw import ImageFormatError, parse_image
 
@@ -29,6 +30,12 @@ def main() -> int:
     parser.add_argument("--camera", action="store_true", help="启用 DCON、FE 和合成相机模型")
     parser.add_argument("--scenario", type=Path, help="相机场景 JSON")
     parser.add_argument("--frames-dir", type=Path, help="导出相机状态 PNG 帧")
+    parser.add_argument(
+        "--reset-cause",
+        choices=("cold", "warm", "watchdog", "unknown"),
+        default="cold",
+        help="加载器注入的项目复位原因",
+    )
     args = parser.parse_args()
 
     if args.frames_dir is not None and not args.camera:
@@ -46,6 +53,7 @@ def main() -> int:
             max_instructions=args.max_instructions,
             camera=args.camera,
             scenario=scenario,
+            reset_cause=ResetCause.from_value(args.reset_cause),
         )
         result = machine.run()
         if args.frames_dir is not None and machine.camera is not None:
@@ -67,6 +75,8 @@ def main() -> int:
                     "output": result.output.decode("utf-8", errors="replace"),
                     "camera": result.camera,
                     "interrupts": result.interrupts,
+                    "reset": result.reset,
+                    "exceptions": result.exceptions,
                 },
                 ensure_ascii=False,
                 indent=2,

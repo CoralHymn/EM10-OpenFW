@@ -8,21 +8,26 @@ BUILD_DIR = build
 PROFILE ?= selftest
 CFLAGS = -O0 -mno-am33 -ffreestanding -fno-builtin -fno-pic -fno-common \
 	-fno-tree-loop-distribute-patterns -Wall -Wextra -Werror -Iinclude
+CFLAGS += -DEM10_VERSION='"0.0.2-dev"' -DEM10_PROFILE_NAME='"$(PROFILE)"'
 LINKER_SCRIPT = src/link.ld
-OBJECTS = $(BUILD_DIR)/start.o $(BUILD_DIR)/main.o
+COMMON_OBJECTS = $(BUILD_DIR)/start.o $(BUILD_DIR)/main.o $(BUILD_DIR)/boot.o
+PROFILE_OBJECTS =
 
 ifeq ($(PROFILE),camera)
-CFLAGS += -DEM10_CAMERA_PROFILE -DEM10_VERSION='"0.0.2-dev"'
+CFLAGS += -DEM10_CAMERA_PROFILE
 LINKER_SCRIPT = src/link-camera.ld
-OBJECTS = $(BUILD_DIR)/start-camera.o $(BUILD_DIR)/main.o $(BUILD_DIR)/camera_main.o
+PROFILE_OBJECTS = $(BUILD_DIR)/camera_main.o
 else ifeq ($(PROFILE),interrupt)
-CFLAGS += -DEM10_INTERRUPT_PROFILE -DEM10_VERSION='"0.0.2-dev"'
+CFLAGS += -DEM10_INTERRUPT_PROFILE
 LINKER_SCRIPT = src/link-interrupt.ld
-OBJECTS = $(BUILD_DIR)/start-interrupt.o $(BUILD_DIR)/main.o $(BUILD_DIR)/interrupt_main.o $(BUILD_DIR)/interrupt_vectors.o
+PROFILE_OBJECTS = $(BUILD_DIR)/interrupt_main.o $(BUILD_DIR)/interrupt_vectors.o
+else ifeq ($(PROFILE),boot)
+CFLAGS += -DEM10_BOOT_PROFILE -DEM10_SELFTEST_PROFILE
 else ifneq ($(PROFILE),selftest)
 $(error 未知 PROFILE $(PROFILE))
 endif
 
+OBJECTS = $(COMMON_OBJECTS) $(PROFILE_OBJECTS)
 LDFLAGS = -nostdlib -T $(LINKER_SCRIPT) -Wl,-Map,$(BUILD_DIR)/firmware.map
 ELF = $(BUILD_DIR)/firmware.elf
 
@@ -36,13 +41,10 @@ $(BUILD_DIR):
 $(BUILD_DIR)/start.o: src/start.S | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
-$(BUILD_DIR)/start-camera.o: src/start-camera.S | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-
-$(BUILD_DIR)/start-interrupt.o: src/start-interrupt.S | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-
 $(BUILD_DIR)/main.o: src/main.c include/em10.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/boot.o: src/boot.c include/boot.h include/em10.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 $(BUILD_DIR)/camera_main.o: src/camera_main.c include/camera.h include/em10.h | $(BUILD_DIR)

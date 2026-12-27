@@ -6,6 +6,8 @@
 | [EMFW 协议](protocol-emfw.md) | 固件镜像格式、校验和错误处理 |
 | [构建](build.md) | 工具链、构建产物和一键命令 |
 | [验证](verification.md) | 单元测试、联调测试和发布门槛 |
+| [能力契约](capabilities.md) | v0.1.0-dev 统一能力矩阵、状态和三层发布门 |
+| [Core 运行契约](core-runtime.md) | 启动、复位、异常上下文、mailbox 和三核软件模型 |
 | [相机运行模拟](camera-simulation.md) | 相机设备模型、场景、寄存器与输出 |
 | [中断与定时器](interrupts.md) | IVAR、GxICR、Timer1、ISR 和 rti |
 | [CI 检查与发布](ci-release.md) | GitHub 与 CNB 推送检查和标签发布流程 |
