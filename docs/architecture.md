@@ -36,7 +36,7 @@ tools 负责交叉编译、打包、测试和发布审计
 - 三核调度
 - 异常陷阱、mailbox 和完整上下文切换
 - 真实显示控制器和 GPU
-- SD、NAND、USB、Wi-Fi
+- 尚未接入统一 profile 的 SD、NAND、USB、Wi-Fi 模型
 - 真实传感器像素、CFA、RAW DMA、JPEG、AF 算法和镜头物理动作
 - cache/DMA 一致性、真实时钟、色彩、曝光、AF 或热行为
 
@@ -60,6 +60,8 @@ tools 负责交叉编译、打包、测试和发布审计
 相机 profile 使用 `0x9C000000` DCON、`0x9B000000` FE 和 `0x9F000000` 项目自定义控制块。前两者复用资料中已定位的地址与状态位；控制块只服务开放固件，不是原厂 ABI。
 
 固件通过轮询按键和状态寄存器推进相机，不依赖原厂任务、HLE 或原厂资源。传感器画面、AF、JPEG 和镜头动作由主机侧确定性模型合成，验证的是状态机、显示链和固件交互，不是实机图像科学。
+
+`emulator/em10/hardware.py` 提供独立的 hardware 驱动门禁和模拟后端，覆盖 SD、传感器 FE、ISP、AF、JPEG、镜头、USB、Wi-Fi 与 NAND。真实后端统一返回 `evidence-missing`，不会调用 MMIO；已定位寄存器只按证据表开放。该模块尚未接入统一 firmware profile，也不改变 L1/L2/L3 发布门。
 
 ## 协议边界
 
