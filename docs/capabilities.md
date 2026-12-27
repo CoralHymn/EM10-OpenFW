@@ -1,6 +1,6 @@
 # 能力契约
 
-`capabilities.json` 是 v0.1.0-dev 的统一能力矩阵，`schema/capabilities.schema.json` 定义其结构，`tools/capabilities.py` 提供不依赖第三方包的 Python 校验和发布门评估。启动、异常上下文、mailbox 和三核软件模型的接口边界见 [Core 运行契约](core-runtime.md)。
+`capabilities.json` 是 v0.1.0-dev 的统一能力矩阵，`schema/capabilities.schema.json` 定义其结构，`tools/capabilities.py` 提供不依赖第三方包的 Python 校验和发布门评估。启动、异常上下文、mailbox 和三核软件模型的接口边界见 [Core 运行契约](core-runtime.md)，存储、文本和拍摄文件链见 [存储、文本与拍摄文件](storage.md)。
 
 ```bash
 python tools/capabilities.py

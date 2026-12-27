@@ -13,6 +13,7 @@ from .errors import DeviceFault, MemoryFault
 from .frame import frame_hash, write_png
 from .memory import Memory, MmioDevice
 from .scenario import CameraScenario, key_name
+from .text import render_text
 
 DCON_BASE = 0x9C000000
 FE_BASE = 0x9B000000
@@ -82,6 +83,9 @@ CAPTURE_IDLE = 0
 CAPTURE_BUSY = 1
 CAPTURE_DONE = 2
 
+STORAGE_READY = 0x00000001
+STORAGE_ERROR = 0x80000000
+
 FE_VD = 1 << 25
 CAMERA_ABI_VERSION = 0x00020000
 PICTURE_FORMAT_YUV422 = 0x0302
@@ -141,8 +145,9 @@ def _yuv_to_rgb(y: int, cb: int, cr: int) -> tuple[int, int, int]:
 class CameraDevice(MmioDevice):
     """DCON + FE + 项目自定义相机控制块的开发模型。"""
 
-    def __init__(self, scenario: CameraScenario | None = None) -> None:
+    def __init__(self, scenario: CameraScenario | None = None, *, storage: object | None = None) -> None:
         self.scenario = scenario or CameraScenario()
+        self.storage = storage
         self._memory: Memory | None = None
         self._dcon: dict[int, int] = {}
         self._fe: dict[int, int] = {}
@@ -176,6 +181,8 @@ class CameraDevice(MmioDevice):
         self.last_capture_hash = 0
         self.focus_status = FOCUS_IDLE
         self.capture_status = CAPTURE_IDLE
+        self.last_capture_file: str | None = None
+        self.storage_error: str | None = None
 
     @staticmethod
     def mmio_regions() -> tuple[tuple[int, int], ...]:
@@ -276,6 +283,48 @@ class CameraDevice(MmioDevice):
             {"cycle": self.cycles, "code": code, "key": key_name(code), "pressed": pressed}
         )
 
+    def draw_text(
+        self,
+        text: str,
+        *,
+        x: int = 8,
+        y: int = 8,
+        color: int = 1,
+        scale: int = 1,
+    ) -> None:
+        """把项目最小字体合成到 OSD，不改写拍摄用 picture plane。"""
+        if self._memory is None:
+            raise DeviceFault("相机设备未绑定内存")
+        pixels = render_text(
+            text,
+            DISPLAY_WIDTH,
+            DISPLAY_HEIGHT,
+            x=x,
+            y=y,
+            color=color,
+            scale=scale,
+        )
+        for row in range(DISPLAY_HEIGHT):
+            start = row * DISPLAY_WIDTH
+            visible = pixels[start : start + DISPLAY_WIDTH]
+            if not any(visible):
+                continue
+            current = bytearray(
+                self._memory.read_block(self.osd_address + row * OSD_STRIDE, DISPLAY_WIDTH)
+            )
+            for column, value in enumerate(visible):
+                if value:
+                    current[column] = value
+            self._memory.write_block(
+                self.osd_address + row * OSD_STRIDE,
+                bytes(current[:DISPLAY_WIDTH]),
+            )
+        self._overlay_ready = True
+        if self.state == CameraState.PREVIEW:
+            self._compose_frame()
+            self.snapshots["preview"] = self.current_rgb or b""
+            self._preview_overlay_saved = True
+
     def export_snapshots(self, directory: Path) -> dict[str, str]:
         directory.mkdir(parents=True, exist_ok=True)
         exported: dict[str, str] = {}
@@ -303,6 +352,12 @@ class CameraDevice(MmioDevice):
             "transitions": list(self._transitions),
             "snapshots": {
                 label: f"0x{frame_hash(rgb):08X}" for label, rgb in sorted(self.snapshots.items())
+            },
+            "storage": {
+                "attached": self.storage is not None,
+                "status": self.read(CAMERA_BASE + CAMERA_STORAGE_STATUS, 4),
+                "last_file": self.last_capture_file,
+                "error": self.storage_error,
             },
             "display": {
                 "width": DISPLAY_WIDTH,
@@ -363,7 +418,9 @@ class CameraDevice(MmioDevice):
         if offset == CAMERA_CAPTURE_STATUS:
             return self.capture_status
         if offset == CAMERA_STORAGE_STATUS:
-            return 0
+            if self.storage is None:
+                return 0
+            return STORAGE_ERROR if self.storage_error else STORAGE_READY
         if offset == CAMERA_BATTERY:
             return 87
         if offset == CAMERA_LAST_KEY:
@@ -519,8 +576,6 @@ class CameraDevice(MmioDevice):
             self.snapshots["playback"] = self.current_rgb or b""
 
     def _complete_capture(self) -> None:
-        self.capture_count += 1
-        self.capture_status = CAPTURE_DONE
         self._capture_due = None
         if self._memory is not None:
             yuv = self._live_yuv(self.frame_count + 1)
@@ -529,7 +584,37 @@ class CameraDevice(MmioDevice):
             self._compose_frame(include_osd=False)
             self._last_capture_rgb = self.current_rgb
             self.last_capture_hash = frame_hash(self.current_rgb or b"")
+            if self.storage is not None:
+                filename = f"IMG_{self.capture_count + 1:04d}.EMC"
+                try:
+                    receipt = self.storage.save_rgb(
+                        self.current_rgb or b"",
+                        DISPLAY_WIDTH,
+                        DISPLAY_HEIGHT,
+                        filename=filename,
+                        metadata={
+                            "exposure": self.exposure,
+                            "focus": self.focus,
+                            "scene": self.scene,
+                            "frame_id": self.frame_count + 1,
+                            "cycles": self.cycles,
+                        },
+                    )
+                except Exception as error:
+                    self.storage_error = f"{type(error).__name__}: {error}"
+                    self.error = True
+                    self.capture_status = CAPTURE_IDLE
+                    self.last_capture_hash = 0
+                    self._last_capture_rgb = None
+                    self._last_capture_yuv = None
+                    self.snapshots.pop("capture", None)
+                    self._set_state(CameraState.ERROR)
+                    return
+                self.last_capture_file = receipt.path
+                self.storage_error = None
             self.snapshots["capture"] = self.current_rgb or b""
+        self.capture_count += 1
+        self.capture_status = CAPTURE_DONE
         self._set_state(CameraState.PLAYBACK)
 
     def _fe_line(self) -> int:
