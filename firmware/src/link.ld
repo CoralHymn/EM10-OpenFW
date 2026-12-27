@@ -25,16 +25,22 @@ SECTIONS
         . = ALIGN(4);
         _data_end = .;
     } > DATA
+    _data_load = LOADADDR(.data);
 
     .bss (NOLOAD) : {
         _bss_start = .;
         *(.bss .bss.* .sbss .sbss.* COMMON)
+        . = ALIGN(4);
+        _boot_memory_test_start = .;
+        . += 0x100;
+        _boot_memory_test_end = .;
         . = ALIGN(4);
         _bss_end = .;
     } > DATA
 
     .stack (NOLOAD) : {
         . = ALIGN(8);
+        _stack_start = .;
         . += 0x1000;
         _stack_top = .;
     } > DATA

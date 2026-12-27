@@ -33,6 +33,10 @@ SECTIONS
         _bss_start = .;
         *(.bss .bss.* .sbss .sbss.* COMMON)
         . = ALIGN(4);
+        _boot_memory_test_start = .;
+        . += 0x100;
+        _boot_memory_test_end = .;
+        . = ALIGN(4);
         _bss_end = .;
     } > DATA
 
@@ -52,6 +56,7 @@ SECTIONS
 
     .stack (NOLOAD) : {
         . = ALIGN(8);
+        _stack_start = .;
         . += 0x1000;
         _stack_top = .;
     } > DATA

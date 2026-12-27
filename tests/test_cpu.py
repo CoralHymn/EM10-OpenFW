@@ -109,6 +109,29 @@ class CpuTests(unittest.TestCase):
         self.assertEqual(cpu.lar, 0xBBBBBBBB)
         self.assertEqual(cpu.sp, 0x2800)
 
+    def test_arithmetic_shift_right_immediate(self) -> None:
+        cpu = self.make_cpu(bytes.fromhex("F8 C8 01 F8 C8 1F"))
+        cpu.d[0] = 0x80000000
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0xC0000000)
+        self.assertTrue(cpu.psw & PSW_N)
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0xFFFFFFFF)
+
+    def test_shift_left_two_immediate_opcode(self) -> None:
+        cpu = self.make_cpu(bytes([0x54]))
+        cpu.d[0] = 0x30000000
+        cpu.step()
+        self.assertEqual(cpu.d[0], 0xC0000000)
+        self.assertTrue(cpu.psw & PSW_N)
+
+    def test_multiply_data_registers(self) -> None:
+        cpu = self.make_cpu(bytes.fromhex("F2 44"))
+        cpu.d[0] = 0x12345678
+        cpu.d[1] = 0x01010101
+        cpu.step()
+        self.assertEqual(cpu.d[0], (0x12345678 * 0x01010101) & 0xFFFFFFFF)
+
     def test_halfword_extension_and_immediate_bitwise(self) -> None:
         cpu = self.make_cpu(bytes([0x18, 0x1C, 0xFA, 0xE0, 0xFF, 0x00]))
         cpu.d[0] = 0x0000ABCD

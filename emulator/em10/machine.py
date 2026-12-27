@@ -9,8 +9,10 @@ from protocol.emfw import SEG_WRITE, FirmwareImage
 from .camera import CameraDevice
 from .cpu import CPU
 from .devices import CPUM, UART_TXD, CpumDevice, UartDevice
+from .exception import ExceptionController
 from .interrupt import TIMER_BASE, InterruptController, TimerDevice
 from .memory import Memory
+from .reset import ResetCause, ResetController
 from .scenario import CameraScenario
 
 
@@ -25,6 +27,8 @@ class RunResult:
     cycles: int = 0
     camera: dict[str, object] | None = None
     interrupts: dict[str, object] | None = None
+    reset: dict[str, object] | None = None
+    exceptions: dict[str, object] | None = None
 
 
 class Machine:
@@ -38,10 +42,16 @@ class Machine:
         output: list[int] | None = None,
         camera: bool = False,
         scenario: CameraScenario | None = None,
+        reset_cause: ResetCause | str | int = ResetCause.COLD,
+        exceptions: ExceptionController | None = None,
     ) -> None:
         if max_instructions <= 0:
             raise ValueError("max_instructions 必须大于 0")
         self.memory = Memory()
+        self.reset = ResetController(ResetCause.from_value(reset_cause))
+        self.exceptions = exceptions
+        if self.exceptions is not None:
+            self.exceptions.bind_memory(self.memory)
         self.output = output if output is not None else []
         self.uart = UartDevice(self.output.append)
         self.interrupts = InterruptController()
@@ -66,12 +76,20 @@ class Machine:
             )
         if self.camera is not None:
             self.camera.bind(self.memory)
-        self.cpu = CPU(self.memory, image.entry, self.interrupts)
+        self.cpu = CPU(
+            self.memory,
+            image.entry,
+            self.interrupts,
+            self.exceptions,
+            initial_d0=int(self.reset.cause),
+        )
         self.max_instructions = max_instructions
 
     def run(self) -> RunResult:
         cycles = 0
         while not self.cpum.halted and cycles < self.max_instructions:
+            if self.exceptions is not None:
+                self.exceptions.due(cycles)
             self.cpu.step()
             self.memory.advance(1)
             cycles += 1
@@ -89,4 +107,6 @@ class Machine:
             cycles=cycles,
             camera=self.camera.result() if self.camera is not None else None,
             interrupts=self.interrupts.result(),
+            reset=self.reset.result(),
+            exceptions=self.exceptions.result() if self.exceptions is not None else None,
         )

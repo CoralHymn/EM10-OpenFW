@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 from typing import Callable
 
@@ -26,6 +27,31 @@ class Region:
         return self.base + len(self.data)
 
 
+@dataclass(frozen=True)
+class MemoryAccessFault:
+    """在普通内存访问中注入一次确定性位翻转。"""
+
+    address: int
+    size: int
+    operation: str
+    mask: int = 0xFFFFFFFF
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.address, int) or isinstance(self.address, bool) or not 0 <= self.address <= 0xFFFFFFFF:
+            raise MemoryFault("故障地址必须是 32 位整数")
+        if self.size not in (1, 2, 4):
+            raise MemoryFault("故障访问宽度必须是 1、2 或 4 字节")
+        if self.address % self.size:
+            raise MemoryFault("故障访问地址未对齐")
+        if self.operation not in ("read", "write"):
+            raise MemoryFault("故障操作必须是 read 或 write")
+        if not isinstance(self.mask, int) or isinstance(self.mask, bool) or self.mask < 0:
+            raise MemoryFault("故障掩码必须是非负整数")
+        maximum = (1 << (self.size * 8)) - 1
+        if self.mask > maximum:
+            raise MemoryFault("故障掩码超出访问宽度")
+
+
 class MmioDevice:
     """MMIO 设备接口。"""
 
@@ -45,6 +71,39 @@ class Memory:
     def __init__(self) -> None:
         self._regions: list[Region] = []
         self._mmio: list[tuple[int, int, MmioDevice]] = []
+        self._access_faults: deque[MemoryAccessFault] = deque()
+        self._access_faults_taken = 0
+
+    def inject_access_fault(self, fault: MemoryAccessFault) -> None:
+        if not isinstance(fault, MemoryAccessFault):
+            raise MemoryFault("故障注入必须是 MemoryAccessFault")
+        self._access_faults.append(
+            MemoryAccessFault(
+                address=self._canonical(fault.address),
+                size=fault.size,
+                operation=fault.operation,
+                mask=fault.mask,
+            )
+        )
+
+    def clear_access_faults(self) -> None:
+        self._access_faults.clear()
+
+    def fault_result(self) -> dict[str, int]:
+        return {
+            "pending": len(self._access_faults),
+            "taken": self._access_faults_taken,
+        }
+
+    def _apply_access_fault(self, address: int, size: int, operation: str, value: int) -> int:
+        if not self._access_faults:
+            return value
+        fault = self._access_faults[0]
+        if (fault.address, fault.size, fault.operation) != (address, size, operation):
+            return value
+        self._access_faults.popleft()
+        self._access_faults_taken += 1
+        return value ^ fault.mask
 
     def map_region(
         self,
@@ -94,7 +153,8 @@ class Memory:
         for region in self._regions:
             if region.base <= canonical and canonical + size <= region.end:
                 offset = canonical - region.base
-                return int.from_bytes(region.data[offset : offset + size], "little")
+                value = int.from_bytes(region.data[offset : offset + size], "little")
+                return self._apply_access_fault(canonical, size, "read", value)
         raise MemoryFault(f"未映射读取 0x{address:08X}")
 
     def write(self, address: int, size: int, value: int) -> None:
@@ -113,6 +173,7 @@ class Memory:
                 if not region.writable:
                     raise MemoryFault(f"区域 {region.name} 只读")
                 offset = canonical - region.base
+                value = self._apply_access_fault(canonical, size, "write", value)
                 region.data[offset : offset + size] = value.to_bytes(size, "little")
                 return
         raise MemoryFault(f"未映射写入 0x{address:08X}")

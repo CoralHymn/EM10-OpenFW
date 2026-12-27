@@ -3,6 +3,16 @@
 from __future__ import annotations
 
 from .errors import CpuFault, MemoryFault
+from .exception import (
+    EXC_ILLEGAL_INSTRUCTION,
+    EXC_MEMORY_FAULT,
+    EXC_MISALIGNED_ACCESS,
+    EXCEPTION_FRAME_SIZE,
+    EXCEPTION_PRIORITY,
+    ContextFrame,
+    ExceptionController,
+    ExceptionRequest,
+)
 from .interrupt import InterruptController
 from .memory import Memory
 
@@ -30,10 +40,20 @@ class CPU:
         memory: Memory,
         entry: int,
         interrupts: InterruptController | None = None,
+        exceptions: ExceptionController | None = None,
+        *,
+        core_id: int = 0,
+        initial_d0: int = 0,
     ) -> None:
+        if not isinstance(core_id, int) or isinstance(core_id, bool) or not 0 <= core_id <= 0xFF:
+            raise ValueError("core_id 必须在 0..255 之间")
+        if not isinstance(initial_d0, int) or isinstance(initial_d0, bool) or not 0 <= initial_d0 <= MASK32:
+            raise ValueError("initial_d0 必须是 32 位整数")
         self.memory = memory
         self.interrupts = interrupts
-        self.d = [0, 0, 0, 0]
+        self.exceptions = exceptions
+        self.core_id = core_id
+        self.d = [initial_d0, 0, 0, 0]
         self.a = [0, 0, 0, 0]
         self.sp = 0
         self.pc = entry & MASK32
@@ -43,10 +63,17 @@ class CPU:
         self.lar = 0
         self.instructions = 0
         self.interrupt_count = 0
+        self.exception_count = 0
+        self._exception_frames: list[int] = []
         self._ip = self.pc
         self._branch_taken = False
 
     def step(self) -> None:
+        if self.exceptions is not None:
+            request = self.exceptions.take()
+            if request is not None:
+                self._take_exception(request)
+                return
         if self.interrupts is not None:
             pending = self.interrupts.best_pending()
             if (
@@ -60,8 +87,22 @@ class CPU:
         start = self.pc
         self._ip = start
         self._branch_taken = False
-        opcode = self._fetch8()
-        self._execute(opcode, start)
+        try:
+            opcode = self._fetch8()
+            self._execute(opcode, start)
+        except MemoryFault as error:
+            if self.exceptions is None:
+                raise
+            self.pc = start
+            cause = EXC_MISALIGNED_ACCESS if "未对齐" in str(error) else EXC_MEMORY_FAULT
+            self._take_exception(ExceptionRequest(cause, start))
+            return
+        except CpuFault:
+            if self.exceptions is None:
+                raise
+            self.pc = start
+            self._take_exception(ExceptionRequest(EXC_ILLEGAL_INSTRUCTION, start))
+            return
         if not self._branch_taken:
             self.pc = self._ip & MASK32
 
@@ -77,6 +118,56 @@ class CPU:
         self.pc = vector
         self.interrupt_count += 1
         self.interrupts.record_take(level, group, vector, self.instructions)
+
+    @property
+    def exception_frames(self) -> tuple[int, ...]:
+        return tuple(self._exception_frames)
+
+    def _take_exception(self, request: ExceptionRequest) -> None:
+        if self.exceptions is None:
+            raise CpuFault("没有异常控制器")
+        vector = self.exceptions.vector(request.cause)
+        if vector is None:
+            raise CpuFault(f"异常 {request.cause} 未配置向量")
+        if self.sp & 7:
+            raise CpuFault("异常栈未按 8 字节对齐")
+        frame_address = (self.sp - EXCEPTION_FRAME_SIZE) & MASK32
+        frame = ContextFrame(
+            cause=request.cause,
+            fault_address=request.fault_address,
+            psw=self.psw,
+            pc=self.pc,
+            sp=self.sp,
+            mdr=self.mdr,
+            lir=self.lir,
+            lar=self.lar,
+            d=tuple(self.d),
+            a=tuple(self.a),
+        )
+        self.memory.write_block(frame_address, frame.encode())
+        self._exception_frames.append(frame_address)
+        self.sp = frame_address
+        self.psw = (self.psw & ~(PSW_IE | PSW_LM)) | (EXCEPTION_PRIORITY << 8)
+        self.pc = vector
+        self.exception_count += 1
+        self.exceptions.record_take(request, vector, frame_address, self.instructions)
+
+    def restore_exception(self, frame_address: int) -> ContextFrame:
+        """恢复异常入口保存的完整上下文，仅允许按后进先出顺序返回。"""
+
+        if not self._exception_frames or frame_address != self._exception_frames[-1]:
+            raise CpuFault("异常帧不是当前栈顶")
+        frame = ContextFrame.decode(self.memory.read_block(frame_address, EXCEPTION_FRAME_SIZE))
+        self.d[:] = frame.d
+        self.a[:] = frame.a
+        self.sp = frame.sp
+        self.pc = frame.pc
+        self.psw = frame.psw
+        self.mdr = frame.mdr
+        self.lir = frame.lir
+        self.lar = frame.lar
+        self._exception_frames.pop()
+        return frame
 
     def _fetch8(self) -> int:
         value = self.memory.read(self._ip, 1)
@@ -257,6 +348,14 @@ class CPU:
         if 0x50 <= opcode <= 0x53:
             self.a[opcode & 3] = (self.a[opcode & 3] + 4) & MASK32
             return
+        if 0x54 <= opcode <= 0x57:
+            index = opcode & 3
+            value = self.d[index] & MASK32
+            result = (value << 2) & MASK32
+            self.d[index] = result
+            carry = bool(value & (SIGN32 >> 1))
+            self._set_flags(result, carry=carry)
+            return
         if 0x14 <= opcode <= 0x17:
             index = opcode & 3
             self.d[index] &= 0xFF
@@ -360,6 +459,22 @@ class CPU:
             else:
                 self.d[index] |= immediate
             self._set_flags(self.d[index])
+            return
+        if subopcode & 0xFC == 0xC8:
+            index = subopcode & 3
+            shift = self._fetch8()
+            value = self.d[index] & MASK32
+            if shift == 0:
+                result = value
+                carry = bool(value & 1)
+            elif shift < 32:
+                result = (value >> shift) | ((MASK32 << (32 - shift)) & MASK32 if value & SIGN32 else 0)
+                carry = bool((value >> (shift - 1)) & 1)
+            else:
+                result = MASK32 if value & SIGN32 else 0
+                carry = bool(value & SIGN32)
+            self.d[index] = result & MASK32
+            self._set_flags(result, carry=carry)
             return
         raise CpuFault(f"不支持的 F8 指令 0x{subopcode:02X}")
 
@@ -502,7 +617,7 @@ class CPU:
             self.sp = self.a[(subopcode >> 2) & 3]
             return
         operation = subopcode & 0xF0
-        if operation in (0x00, 0x10, 0x20):
+        if operation in (0x00, 0x10, 0x20, 0x40):
             pair = subopcode & 0x3F
             source = (pair >> 2) & 3
             target = pair & 3
@@ -512,8 +627,12 @@ class CPU:
                 result = left & right
             elif operation == 0x10:
                 result = left | right
-            else:
+            elif operation == 0x20:
                 result = left ^ right
+            elif operation == 0x40:
+                result = (left * right) & MASK32
+            else:
+                raise CpuFault(f"不支持的 F2 指令 0x{subopcode:02X}")
             self.d[target] = result
             self._set_flags(result)
             return

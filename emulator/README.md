@@ -49,6 +49,10 @@ python tools/interrupt_demo.py
 | `em10/memory.py` | 稀疏内存、地址别名、块访问和 MMIO 分发 |
 | `em10/devices.py` | UART 和 CPUM |
 | `em10/interrupt.py` | IVAR、GxICR、IAGR、CPU0 路由和 Timer1 |
+| `em10/reset.py` | 复位原因、启动内存自检和故障注入 |
+| `em10/exception.py` | 软件异常向量、完整上下文帧和异常记录 |
+| `em10/mailbox.py` | 固定容量 FIFO、超时和关闭语义 |
+| `em10/multicore.py` | CPU0/1/2 独立状态、心跳、屏障和跨核同步 |
 | `em10/camera.py` | DCON、FE、合成传感器/ISP/显示和拍摄状态机 |
 | `em10/scenario.py` | 确定性场景与按键事件 |
 | `em10/frame.py` | RGB 帧哈希和 PNG 输出 |
