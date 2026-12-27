@@ -1,4 +1,4 @@
-"""按能力矩阵运行单元测试、已启用 target 和发布审计。"""
+"""按能力矩阵运行单元测试、已启用 target、恢复候选包和发布审计。"""
 
 from __future__ import annotations
 

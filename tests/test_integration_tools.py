@@ -37,13 +37,19 @@ class IntegrationToolsTests(unittest.TestCase):
             with self.subTest(capability=capability["id"]):
                 self.assertIn(f"`{capability['id']}`", notes)
 
-    def test_candidate_package_remains_a_planned_interface(self) -> None:
+    def test_candidate_package_is_enabled_and_verifiable(self) -> None:
         candidate = CONTRACT["build_targets"]["candidate-package"]
-        self.assertEqual(candidate["state"], "planned")
-        self.assertIsNone(candidate["command"])
+        self.assertEqual(candidate["state"], "existing")
+        self.assertEqual(candidate["command"], "python tools/candidate.py")
         self.assertEqual(
-            candidate["outputs"],
-            ["build/candidate/candidate.json", "build/candidate/SHA256SUMS"],
+            set(candidate["outputs"]),
+            {
+                "build/candidate/candidate.json",
+                "build/candidate/SHA256SUMS",
+                "build/candidate/payload.efw",
+                "build/candidate/simulation.json",
+                "build/candidate/WARNING.txt",
+            },
         )
 
 
