@@ -1,4 +1,4 @@
-"""运行单元测试、三 profile 联调和发布审计。"""
+"""运行单元测试、三 profile 联调、恢复候选包和发布审计。"""
 
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ def verify_all(expected_tag: str | None = None) -> dict[str, object]:
     steps = (
         ("unit-tests", "test.py"),
         ("selftest", "verify.py"),
+        ("candidate", "candidate.py"),
         ("camera", "camera_demo.py"),
         ("interrupt", "interrupt_demo.py"),
     )

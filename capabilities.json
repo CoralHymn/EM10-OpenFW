@@ -70,8 +70,8 @@
       "build_target": "firmware-hardware"
     },
     "recovery": {
-      "state": "planned",
-      "description": "NAND 模型、A/B 槽、journal、回滚和候选包。",
+      "state": "existing",
+      "description": "NAND、A/B 槽、journal、回滚和未验证候选包的确定性软件模型。",
       "build_target": "firmware-recovery"
     }
   },
@@ -226,13 +226,16 @@
       ]
     },
     "candidate-package": {
-      "state": "planned",
+      "state": "existing",
       "kind": "package",
       "profile": "recovery",
-      "command": null,
+      "command": "python tools/candidate.py",
       "outputs": [
         "build/candidate/candidate.json",
-        "build/candidate/SHA256SUMS"
+        "build/candidate/SHA256SUMS",
+        "build/candidate/payload.efw",
+        "build/candidate/simulation.json",
+        "build/candidate/WARNING.txt"
       ]
     }
   },
@@ -2230,17 +2233,15 @@
     {
       "id": "nand.model",
       "title": "NAND 坏块与 ECC 模型",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "recovery"
       ],
       "modules": {
-        "firmware": [
-          "firmware/include/nand.h",
-          "firmware/src/nand.c"
-        ],
+        "firmware": [],
         "emulator": [
-          "emulator/em10/nand.py"
+          "emulator/em10/nand.py",
+          "recovery/nand.py"
         ],
         "protocol": []
       },
@@ -2254,30 +2255,30 @@
           "kind": "unit",
           "path": "tests/test_nand.py",
           "case": "NandTests.test_bad_blocks_and_ecc",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:recovery:nand-power-loss",
           "kind": "unit",
           "path": "tests/test_nand.py",
           "case": "NandTests.test_power_loss",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
         {
-          "id": "evidence:nand:model-plan",
-          "kind": "scope",
-          "path": "docs/roadmap.md",
-          "anchor": "实机研究版",
+          "id": "evidence:nand:model-doc",
+          "kind": "documentation",
+          "path": "docs/recovery-candidate.md",
           "state": "present",
-          "summary": "NAND 更新和存储规范闭环后才考虑实机验证。"
+          "summary": "NAND、ECC、坏块和掉电均为软件模型，不包含实机寄存器或时序。"
         },
         {
-          "id": "evidence:nand:model-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "NAND 坏块、ECC 和掉电模型报告尚未生成。"
+          "id": "evidence:nand:model-tests",
+          "kind": "test-source",
+          "path": "tests/test_nand.py",
+          "state": "present",
+          "summary": "坏块、ECC 纠正与检测、1→0 编程和掉电测试。"
         }
       ],
       "acceptance": [
@@ -2355,17 +2356,14 @@
     {
       "id": "recovery.ab",
       "title": "A/B 槽与启动计数",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "recovery"
       ],
       "modules": {
-        "firmware": [
-          "firmware/include/recovery.h",
-          "firmware/src/recovery.c"
-        ],
+        "firmware": [],
         "emulator": [
-          "emulator/em10/recovery.py"
+          "recovery/engine.py"
         ],
         "protocol": [
           "protocol/candidate.py"
@@ -2382,23 +2380,23 @@
           "kind": "unit",
           "path": "tests/test_recovery.py",
           "case": "RecoveryTests.test_ab_slots_and_boot_count",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
         {
-          "id": "evidence:recovery:ab-plan",
-          "kind": "scope",
-          "path": "docs/roadmap.md",
-          "anchor": "实机研究版",
+          "id": "evidence:recovery:ab:doc",
+          "kind": "documentation",
+          "path": "docs/recovery-candidate.md",
           "state": "present",
-          "summary": "恢复路径和 NAND 更新闭环是实机研究前置条件。"
+          "summary": "A/B 槽、双 journal、启动计数、回滚和读回验证契约。"
         },
         {
-          "id": "evidence:recovery:ab-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "A/B 槽和启动计数报告尚未生成。"
+          "id": "evidence:recovery:ab-tests",
+          "kind": "test-source",
+          "path": "tests/test_recovery.py",
+          "state": "present",
+          "summary": "A/B 安装、启动计数和超限回退测试。"
         }
       ],
       "acceptance": [
@@ -2414,16 +2412,14 @@
     {
       "id": "recovery.journal",
       "title": "恢复 journal 与掉电恢复",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "recovery"
       ],
       "modules": {
-        "firmware": [
-          "firmware/src/recovery.c"
-        ],
+        "firmware": [],
         "emulator": [
-          "emulator/em10/recovery.py"
+          "recovery/engine.py"
         ],
         "protocol": [
           "protocol/candidate.py"
@@ -2440,23 +2436,23 @@
           "kind": "unit",
           "path": "tests/test_recovery.py",
           "case": "RecoveryTests.test_journal_power_loss",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
         {
-          "id": "evidence:recovery:journal-plan",
-          "kind": "scope",
-          "path": "docs/roadmap.md",
-          "anchor": "实机研究版",
+          "id": "evidence:recovery:journal:doc",
+          "kind": "documentation",
+          "path": "docs/recovery-candidate.md",
           "state": "present",
-          "summary": "恢复路径闭环是实机研究前置条件。"
+          "summary": "A/B 槽、双 journal、启动计数、回滚和读回验证契约。"
         },
         {
-          "id": "evidence:recovery:journal-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "journal 和掉电恢复报告尚未生成。"
+          "id": "evidence:recovery:journal-tests",
+          "kind": "test-source",
+          "path": "tests/test_recovery.py",
+          "state": "present",
+          "summary": "journal 全部持久化边界掉电和损坏回退测试。"
         }
       ],
       "acceptance": [
@@ -2472,16 +2468,14 @@
     {
       "id": "recovery.rollback",
       "title": "回滚与读回校验",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "recovery"
       ],
       "modules": {
-        "firmware": [
-          "firmware/src/recovery.c"
-        ],
+        "firmware": [],
         "emulator": [
-          "emulator/em10/recovery.py"
+          "recovery/engine.py"
         ],
         "protocol": [
           "protocol/candidate.py"
@@ -2498,23 +2492,23 @@
           "kind": "unit",
           "path": "tests/test_recovery.py",
           "case": "RecoveryTests.test_rollback_and_readback",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
         {
-          "id": "evidence:recovery:rollback-plan",
-          "kind": "scope",
-          "path": "docs/roadmap.md",
-          "anchor": "实机研究版",
+          "id": "evidence:recovery:rollback:doc",
+          "kind": "documentation",
+          "path": "docs/recovery-candidate.md",
           "state": "present",
-          "summary": "恢复路径闭环是实机研究前置条件。"
+          "summary": "A/B 槽、双 journal、启动计数、回滚和读回验证契约。"
         },
         {
-          "id": "evidence:recovery:rollback-report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "回滚和读回校验报告尚未生成。"
+          "id": "evidence:recovery:rollback-tests",
+          "kind": "test-source",
+          "path": "tests/test_recovery.py",
+          "state": "present",
+          "summary": "读回摘要、ECC 损坏、回滚和失败关闭测试。"
         }
       ],
       "acceptance": [
@@ -2530,16 +2524,14 @@
     {
       "id": "candidate.package",
       "title": "未验证恢复候选包",
-      "status": "planned",
+      "status": "implemented",
       "profile": [
         "recovery"
       ],
       "modules": {
-        "firmware": [
-          "firmware/src/recovery.c"
-        ],
+        "firmware": [],
         "emulator": [
-          "emulator/em10/recovery.py"
+          "recovery/engine.py"
         ],
         "protocol": [
           "protocol/candidate.py"
@@ -2556,30 +2548,30 @@
           "kind": "unit",
           "path": "tests/test_candidate.py",
           "case": "CandidateTests.test_unverified_package",
-          "state": "planned"
+          "state": "present"
         },
         {
           "id": "test:candidate:digests",
           "kind": "unit",
           "path": "tests/test_candidate.py",
           "case": "CandidateTests.test_digests_and_compatibility",
-          "state": "planned"
+          "state": "present"
         }
       ],
       "evidence": [
         {
-          "id": "evidence:candidate:plan",
-          "kind": "scope",
-          "path": "docs/roadmap.md",
-          "anchor": "实机研究版",
+          "id": "evidence:candidate:format-doc",
+          "kind": "documentation",
+          "path": "docs/recovery-candidate.md",
           "state": "present",
-          "summary": "恢复和存储闭环后才考虑受控实机验证。"
+          "summary": "候选包文件、兼容性、摘要和强制未验证安全门。"
         },
         {
-          "id": "evidence:candidate:report",
-          "kind": "test-report",
-          "state": "missing",
-          "summary": "候选包格式、摘要和兼容性报告尚未生成。"
+          "id": "evidence:candidate:tests",
+          "kind": "test-source",
+          "path": "tests/test_candidate.py",
+          "state": "present",
+          "summary": "候选包往返、CLI、摘要、兼容性和负向测试。"
         }
       ],
       "acceptance": [
