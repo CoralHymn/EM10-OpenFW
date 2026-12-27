@@ -6,6 +6,10 @@ from typing import Iterable
 
 from protocol.block_device import InMemoryBlockDevice, NotReadyError, ReadOnlyError, SDInitError
 
+from .hardware import SdSimulator
+
+__all__ = ["SDCard", "SdSimulator"]
+
 
 class SDCard(InMemoryBlockDevice):
     """带初始化、写保护和掉电状态的 SD 卡块设备。"""

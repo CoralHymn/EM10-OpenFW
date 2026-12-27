@@ -81,112 +81,159 @@
       "kind": "firmware",
       "profile": "selftest",
       "command": "python tools/build.py --profile selftest",
-      "outputs": ["build/firmware.efw", "build/manifest.json", "build/verification.json"]
+      "outputs": [
+        "build/firmware.efw",
+        "build/manifest.json",
+        "build/verification.json"
+      ]
     },
     "firmware-camera": {
       "state": "existing",
       "kind": "firmware",
       "profile": "camera",
       "command": "python tools/camera_demo.py",
-      "outputs": ["build/firmware-camera.efw", "build/manifest-camera.json", "build/camera/simulation.json"]
+      "outputs": [
+        "build/firmware-camera.efw",
+        "build/manifest-camera.json",
+        "build/camera/simulation.json"
+      ]
     },
     "firmware-interrupt": {
       "state": "existing",
       "kind": "firmware",
       "profile": "interrupt",
       "command": "python tools/interrupt_demo.py",
-      "outputs": ["build/firmware-interrupt.efw", "build/manifest-interrupt.json", "build/interrupt/simulation.json"]
+      "outputs": [
+        "build/firmware-interrupt.efw",
+        "build/manifest-interrupt.json",
+        "build/interrupt/simulation.json"
+      ]
     },
     "firmware-boot": {
       "state": "planned",
       "kind": "firmware",
       "profile": "boot",
       "command": null,
-      "outputs": ["build/firmware-boot.efw", "build/manifest-boot.json"]
+      "outputs": [
+        "build/firmware-boot.efw",
+        "build/manifest-boot.json"
+      ]
     },
     "firmware-exception": {
       "state": "planned",
       "kind": "firmware",
       "profile": "exception",
       "command": null,
-      "outputs": ["build/firmware-exception.efw", "build/manifest-exception.json"]
+      "outputs": [
+        "build/firmware-exception.efw",
+        "build/manifest-exception.json"
+      ]
     },
     "firmware-multicore": {
       "state": "planned",
       "kind": "firmware",
       "profile": "multicore",
       "command": null,
-      "outputs": ["build/firmware-multicore.efw", "build/manifest-multicore.json"]
+      "outputs": [
+        "build/firmware-multicore.efw",
+        "build/manifest-multicore.json"
+      ]
     },
     "emulator-multicore": {
       "state": "planned",
       "kind": "emulator",
       "profile": "multicore",
       "command": null,
-      "outputs": ["build/multicore/simulation.json"]
+      "outputs": [
+        "build/multicore/simulation.json"
+      ]
     },
     "firmware-storage": {
       "state": "planned",
       "kind": "firmware",
       "profile": "storage",
       "command": null,
-      "outputs": ["build/firmware-storage.efw", "build/manifest-storage.json"]
+      "outputs": [
+        "build/firmware-storage.efw",
+        "build/manifest-storage.json"
+      ]
     },
     "emulator-storage": {
       "state": "planned",
       "kind": "emulator",
       "profile": "storage",
       "command": null,
-      "outputs": ["build/storage/simulation.json"]
+      "outputs": [
+        "build/storage/simulation.json"
+      ]
     },
     "firmware-text": {
       "state": "planned",
       "kind": "firmware",
       "profile": "text",
       "command": null,
-      "outputs": ["build/firmware-text.efw", "build/manifest-text.json"]
+      "outputs": [
+        "build/firmware-text.efw",
+        "build/manifest-text.json"
+      ]
     },
     "firmware-capture": {
       "state": "planned",
       "kind": "firmware",
       "profile": "capture",
       "command": null,
-      "outputs": ["build/firmware-capture.efw", "build/manifest-capture.json"]
+      "outputs": [
+        "build/firmware-capture.efw",
+        "build/manifest-capture.json"
+      ]
     },
     "firmware-hardware": {
       "state": "planned",
       "kind": "firmware",
       "profile": "hardware",
       "command": null,
-      "outputs": ["build/firmware-hardware.efw", "build/manifest-hardware.json"]
+      "outputs": [
+        "build/firmware-hardware.efw",
+        "build/manifest-hardware.json"
+      ]
     },
     "emulator-hardware": {
       "state": "planned",
       "kind": "emulator",
       "profile": "hardware",
       "command": null,
-      "outputs": ["build/hardware/simulation.json"]
+      "outputs": [
+        "build/hardware/simulation.json"
+      ]
     },
     "firmware-recovery": {
       "state": "planned",
       "kind": "firmware",
       "profile": "recovery",
       "command": null,
-      "outputs": ["build/firmware-recovery.efw", "build/manifest-recovery.json"]
+      "outputs": [
+        "build/firmware-recovery.efw",
+        "build/manifest-recovery.json"
+      ]
     },
     "emulator-recovery": {
       "state": "planned",
       "kind": "emulator",
       "profile": "recovery",
       "command": null,
-      "outputs": ["build/recovery/simulation.json"]
+      "outputs": [
+        "build/recovery/simulation.json"
+      ]
     },
     "candidate-package": {
       "state": "planned",
       "kind": "package",
       "profile": "recovery",
       "command": null,
-      "outputs": ["build/candidate/candidate.json", "build/candidate/SHA256SUMS"]
+      "outputs": [
+        "build/candidate/candidate.json",
+        "build/candidate/SHA256SUMS"
+      ]
     }
   },
   "release_gates": [
@@ -272,18 +319,47 @@
       "id": "contract.schema",
       "title": "统一能力契约与校验",
       "status": "implemented",
-      "profile": ["selftest", "camera", "interrupt", "boot", "exception", "multicore", "storage", "text", "capture", "hardware", "recovery"],
+      "profile": [
+        "selftest",
+        "camera",
+        "interrupt",
+        "boot",
+        "exception",
+        "multicore",
+        "storage",
+        "text",
+        "capture",
+        "hardware",
+        "recovery"
+      ],
       "modules": {
         "firmware": [],
         "emulator": [],
         "protocol": []
       },
-      "build_targets": ["firmware-selftest", "firmware-camera", "firmware-interrupt"],
+      "build_targets": [
+        "firmware-selftest",
+        "firmware-camera",
+        "firmware-interrupt"
+      ],
       "tests": [
-        {"id": "test:contract:validate", "kind": "contract", "path": "tests/test_capabilities.py", "case": "CapabilityContractTests.test_contract_validates", "state": "present"}
+        {
+          "id": "test:contract:validate",
+          "kind": "contract",
+          "path": "tests/test_capabilities.py",
+          "case": "CapabilityContractTests.test_contract_validates",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:contract:file", "kind": "documentation", "path": "docs/capabilities.md", "anchor": "能力记录", "state": "present", "summary": "能力字段、状态和发布门定义。"}
+        {
+          "id": "evidence:contract:file",
+          "kind": "documentation",
+          "path": "docs/capabilities.md",
+          "anchor": "能力记录",
+          "state": "present",
+          "summary": "能力字段、状态和发布门定义。"
+        }
       ],
       "acceptance": [
         "capabilities.json 可由 Python 校验器完整验证。",
@@ -297,21 +373,71 @@
       "id": "protocol.emfw",
       "title": "EMFW/1 镜像封装与严格解析",
       "status": "implemented",
-      "profile": ["selftest", "camera", "interrupt", "boot", "exception", "multicore", "storage", "text", "capture", "hardware", "recovery"],
+      "profile": [
+        "selftest",
+        "camera",
+        "interrupt",
+        "boot",
+        "exception",
+        "multicore",
+        "storage",
+        "text",
+        "capture",
+        "hardware",
+        "recovery"
+      ],
       "modules": {
         "firmware": [],
-        "emulator": ["emulator/em10emu.py"],
-        "protocol": ["protocol/emfw.py"]
+        "emulator": [
+          "emulator/em10emu.py"
+        ],
+        "protocol": [
+          "protocol/emfw.py"
+        ]
       },
-      "build_targets": ["firmware-selftest", "firmware-camera", "firmware-interrupt"],
+      "build_targets": [
+        "firmware-selftest",
+        "firmware-camera",
+        "firmware-interrupt"
+      ],
       "tests": [
-        {"id": "test:emfw:round-trip", "kind": "unit", "path": "tests/test_emfw.py", "case": "EmfwTests.test_round_trip", "state": "present"},
-        {"id": "test:emfw:crc", "kind": "unit", "path": "tests/test_emfw.py", "case": "EmfwTests.test_rejects_crc_corruption", "state": "present"},
-        {"id": "test:emfw:bounds", "kind": "unit", "path": "tests/test_emfw.py", "case": "EmfwTests.test_rejects_bad_segment", "state": "present"}
+        {
+          "id": "test:emfw:round-trip",
+          "kind": "unit",
+          "path": "tests/test_emfw.py",
+          "case": "EmfwTests.test_round_trip",
+          "state": "present"
+        },
+        {
+          "id": "test:emfw:crc",
+          "kind": "unit",
+          "path": "tests/test_emfw.py",
+          "case": "EmfwTests.test_rejects_crc_corruption",
+          "state": "present"
+        },
+        {
+          "id": "test:emfw:bounds",
+          "kind": "unit",
+          "path": "tests/test_emfw.py",
+          "case": "EmfwTests.test_rejects_bad_segment",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:emfw:protocol-doc", "kind": "documentation", "path": "docs/protocol-emfw.md", "state": "present", "summary": "EMFW/1 是项目自定义开发加载协议，不用于实机刷写。"},
-        {"id": "evidence:emfw:tests", "kind": "test-source", "path": "tests/test_emfw.py", "state": "present", "summary": "往返、CRC、截断、越界、重叠和入口校验。"}
+        {
+          "id": "evidence:emfw:protocol-doc",
+          "kind": "documentation",
+          "path": "docs/protocol-emfw.md",
+          "state": "present",
+          "summary": "EMFW/1 是项目自定义开发加载协议，不用于实机刷写。"
+        },
+        {
+          "id": "evidence:emfw:tests",
+          "kind": "test-source",
+          "path": "tests/test_emfw.py",
+          "state": "present",
+          "summary": "往返、CRC、截断、越界、重叠和入口校验。"
+        }
       ],
       "acceptance": [
         "镜像打包和解析往返一致。",
@@ -319,26 +445,68 @@
         "协议继续明确标注为开发模拟器协议。"
       ],
       "blocks_flash": false,
-      "depends_on": ["contract.schema"]
+      "depends_on": [
+        "contract.schema"
+      ]
     },
     {
       "id": "boot.profile-entry",
       "title": "统一启动入口",
       "status": "implemented",
-      "profile": ["selftest", "camera", "interrupt", "boot"],
+      "profile": [
+        "selftest",
+        "camera",
+        "interrupt",
+        "boot"
+      ],
       "modules": {
-        "firmware": ["firmware/src/start.S"],
-        "emulator": ["emulator/em10/machine.py"],
-        "protocol": ["protocol/emfw.py"]
+        "firmware": [
+          "firmware/src/start.S"
+        ],
+        "emulator": [
+          "emulator/em10/machine.py"
+        ],
+        "protocol": [
+          "protocol/emfw.py"
+        ]
       },
-      "build_targets": ["firmware-selftest", "firmware-camera", "firmware-interrupt", "firmware-boot"],
+      "build_targets": [
+        "firmware-selftest",
+        "firmware-camera",
+        "firmware-interrupt",
+        "firmware-boot"
+      ],
       "tests": [
-        {"id": "test:boot:profiles-build", "kind": "unit", "path": "tests/test_build.py", "case": "BuildTests.test_make_receives_camera_profile", "state": "present"},
-        {"id": "test:boot:shared-entry", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_profiles_share_entry_contract", "state": "present"}
+        {
+          "id": "test:boot:profiles-build",
+          "kind": "unit",
+          "path": "tests/test_build.py",
+          "case": "BuildTests.test_make_receives_camera_profile",
+          "state": "present"
+        },
+        {
+          "id": "test:boot:shared-entry",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_profiles_share_entry_contract",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:boot:start-sources", "kind": "source", "path": "firmware/src/start.S", "state": "present", "summary": "所有 profile 共用 start.S，由 boot_prepare 统一校验段、栈和内存。"},
-        {"id": "evidence:boot:test-report", "kind": "test-source", "path": "tests/test_boot.py", "state": "present", "summary": "统一入口、链接符号和现有 profile 构建契约由自动化测试覆盖。"}
+        {
+          "id": "evidence:boot:start-sources",
+          "kind": "source",
+          "path": "firmware/src/start.S",
+          "state": "present",
+          "summary": "所有 profile 共用 start.S，由 boot_prepare 统一校验段、栈和内存。"
+        },
+        {
+          "id": "evidence:boot:test-report",
+          "kind": "test-source",
+          "path": "tests/test_boot.py",
+          "state": "present",
+          "summary": "统一入口、链接符号和现有 profile 构建契约由自动化测试覆盖。"
+        }
       ],
       "acceptance": [
         "所有 profile 共用统一启动入口或明确生成规则。",
@@ -346,26 +514,68 @@
         "现有 selftest、camera 和 interrupt 验证不回归。"
       ],
       "blocks_flash": true,
-      "depends_on": ["contract.schema", "protocol.emfw"]
+      "depends_on": [
+        "contract.schema",
+        "protocol.emfw"
+      ]
     },
     {
       "id": "boot.memory-init",
       "title": "data/BSS 与栈初始化",
       "status": "implemented",
-      "profile": ["selftest", "camera", "interrupt", "boot"],
+      "profile": [
+        "selftest",
+        "camera",
+        "interrupt",
+        "boot"
+      ],
       "modules": {
-        "firmware": ["firmware/src/start.S", "firmware/src/link.ld", "firmware/src/boot.c"],
-        "emulator": ["emulator/em10/memory.py"],
+        "firmware": [
+          "firmware/src/start.S",
+          "firmware/src/link.ld",
+          "firmware/src/boot.c"
+        ],
+        "emulator": [
+          "emulator/em10/memory.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-selftest", "firmware-camera", "firmware-interrupt", "firmware-boot"],
+      "build_targets": [
+        "firmware-selftest",
+        "firmware-camera",
+        "firmware-interrupt",
+        "firmware-boot"
+      ],
       "tests": [
-        {"id": "test:boot:camera-memory-integration", "kind": "integration", "path": "tools/camera_demo.py", "state": "present"},
-        {"id": "test:boot:memory-init", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_data_bss_and_stack", "state": "present"}
+        {
+          "id": "test:boot:camera-memory-integration",
+          "kind": "integration",
+          "path": "tools/camera_demo.py",
+          "state": "present"
+        },
+        {
+          "id": "test:boot:memory-init",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_data_bss_and_stack",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:boot:memory-sources", "kind": "source", "path": "firmware/src/start.S", "state": "present", "summary": "统一入口复制 data、清零 BSS，并在 C 入口前设置 8 字节对齐栈。"},
-        {"id": "evidence:boot:memory-report", "kind": "test-source", "path": "tests/test_boot.py", "state": "present", "summary": "data/BSS/栈符号和初始化顺序由确定性契约测试覆盖。"}
+        {
+          "id": "evidence:boot:memory-sources",
+          "kind": "source",
+          "path": "firmware/src/start.S",
+          "state": "present",
+          "summary": "统一入口复制 data、清零 BSS，并在 C 入口前设置 8 字节对齐栈。"
+        },
+        {
+          "id": "evidence:boot:memory-report",
+          "kind": "test-source",
+          "path": "tests/test_boot.py",
+          "state": "present",
+          "summary": "data/BSS/栈符号和初始化顺序由确定性契约测试覆盖。"
+        }
       ],
       "acceptance": [
         "data 从加载镜像复制到运行地址。",
@@ -373,26 +583,63 @@
         "栈顶和栈对齐符合统一启动契约。"
       ],
       "blocks_flash": true,
-      "depends_on": ["boot.profile-entry"]
+      "depends_on": [
+        "boot.profile-entry"
+      ]
     },
     {
       "id": "boot.reset-cause",
       "title": "复位原因抽象",
       "status": "simulated",
-      "profile": ["boot"],
+      "profile": [
+        "boot"
+      ],
       "modules": {
-        "firmware": ["firmware/include/boot.h", "firmware/src/boot.c"],
-        "emulator": ["emulator/em10/reset.py", "emulator/em10/machine.py"],
+        "firmware": [
+          "firmware/include/boot.h",
+          "firmware/src/boot.c"
+        ],
+        "emulator": [
+          "emulator/em10/reset.py",
+          "emulator/em10/machine.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-boot"],
+      "build_targets": [
+        "firmware-boot"
+      ],
       "tests": [
-        {"id": "test:boot:reset-cause", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_reset_causes", "state": "present"},
-        {"id": "test:boot:reset-loader", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_loader_supplies_reset_cause_to_firmware", "state": "present"}
+        {
+          "id": "test:boot:reset-cause",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_reset_causes",
+          "state": "present"
+        },
+        {
+          "id": "test:boot:reset-loader",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_loader_supplies_reset_cause_to_firmware",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:boot:reset-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "可重复启动测试已纳入版本目标。"},
-        {"id": "evidence:boot:reset-report", "kind": "test-source", "path": "tests/test_boot.py", "state": "present", "summary": "冷启动、热启动、看门狗复位和加载器原因码传递已通过确定性测试。"}
+        {
+          "id": "evidence:boot:reset-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "可重复启动测试已纳入版本目标。"
+        },
+        {
+          "id": "evidence:boot:reset-report",
+          "kind": "test-source",
+          "path": "tests/test_boot.py",
+          "state": "present",
+          "summary": "冷启动、热启动、看门狗复位和加载器原因码传递已通过确定性测试。"
+        }
       ],
       "acceptance": [
         "冷启动、热启动和看门狗复位具有确定性原因码。",
@@ -400,25 +647,56 @@
         "未证实硬件复位来源不得臆造寄存器。"
       ],
       "blocks_flash": true,
-      "depends_on": ["boot.profile-entry"]
+      "depends_on": [
+        "boot.profile-entry"
+      ]
     },
     {
       "id": "boot.memory-selftest",
       "title": "启动内存自检",
       "status": "implemented",
-      "profile": ["boot"],
+      "profile": [
+        "boot"
+      ],
       "modules": {
-        "firmware": ["firmware/include/boot.h", "firmware/src/boot.c"],
-        "emulator": ["emulator/em10/memory.py", "emulator/em10/reset.py"],
+        "firmware": [
+          "firmware/include/boot.h",
+          "firmware/src/boot.c"
+        ],
+        "emulator": [
+          "emulator/em10/memory.py",
+          "emulator/em10/reset.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-boot"],
+      "build_targets": [
+        "firmware-boot"
+      ],
       "tests": [
-        {"id": "test:boot:memory-selftest", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_memory_selftest", "state": "present"}
+        {
+          "id": "test:boot:memory-selftest",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_memory_selftest",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:boot:memory-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "启动测试纳入版本目标。"},
-        {"id": "evidence:boot:memory-selftest-report", "kind": "test-source", "path": "tests/test_boot.py", "state": "present", "summary": "正常内存、位翻转故障和失败地址由确定性测试覆盖。"}
+        {
+          "id": "evidence:boot:memory-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "启动测试纳入版本目标。"
+        },
+        {
+          "id": "evidence:boot:memory-selftest-report",
+          "kind": "test-source",
+          "path": "tests/test_boot.py",
+          "state": "present",
+          "summary": "正常内存、位翻转故障和失败地址由确定性测试覆盖。"
+        }
       ],
       "acceptance": [
         "启动阶段可检测确定性内存故障。",
@@ -426,26 +704,68 @@
         "测试覆盖正常内存和注入故障。"
       ],
       "blocks_flash": true,
-      "depends_on": ["boot.memory-init"]
+      "depends_on": [
+        "boot.memory-init"
+      ]
     },
     {
       "id": "boot.logging",
       "title": "统一启动日志",
       "status": "simulated",
-      "profile": ["selftest", "camera", "interrupt", "boot"],
+      "profile": [
+        "selftest",
+        "camera",
+        "interrupt",
+        "boot"
+      ],
       "modules": {
-        "firmware": ["firmware/src/boot.c", "firmware/src/main.c", "firmware/src/camera_main.c", "firmware/src/interrupt_main.c"],
-        "emulator": ["emulator/em10/devices.py"],
+        "firmware": [
+          "firmware/src/boot.c",
+          "firmware/src/main.c",
+          "firmware/src/camera_main.c",
+          "firmware/src/interrupt_main.c"
+        ],
+        "emulator": [
+          "emulator/em10/devices.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-selftest", "firmware-camera", "firmware-interrupt", "firmware-boot"],
+      "build_targets": [
+        "firmware-selftest",
+        "firmware-camera",
+        "firmware-interrupt",
+        "firmware-boot"
+      ],
       "tests": [
-        {"id": "test:boot:selftest-output", "kind": "integration", "path": "tools/verify.py", "state": "present"},
-        {"id": "test:boot:structured-log", "kind": "unit", "path": "tests/test_boot.py", "case": "BootTests.test_startup_log", "state": "present"}
+        {
+          "id": "test:boot:selftest-output",
+          "kind": "integration",
+          "path": "tools/verify.py",
+          "state": "present"
+        },
+        {
+          "id": "test:boot:structured-log",
+          "kind": "unit",
+          "path": "tests/test_boot.py",
+          "case": "BootTests.test_startup_log",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:boot:logging-current", "kind": "source", "path": "firmware/src/boot.c", "state": "present", "summary": "boot profile 输出版本、profile、复位原因和 data/BSS/stack/memory 结果，其他 profile 保持原输出。"},
-        {"id": "evidence:boot:logging-report", "kind": "test-source", "path": "tests/test_boot.py", "state": "present", "summary": "启动日志字段和 profile 条件编译由契约测试覆盖。"}
+        {
+          "id": "evidence:boot:logging-current",
+          "kind": "source",
+          "path": "firmware/src/boot.c",
+          "state": "present",
+          "summary": "boot profile 输出版本、profile、复位原因和 data/BSS/stack/memory 结果，其他 profile 保持原输出。"
+        },
+        {
+          "id": "evidence:boot:logging-report",
+          "kind": "test-source",
+          "path": "tests/test_boot.py",
+          "state": "present",
+          "summary": "启动日志字段和 profile 条件编译由契约测试覆盖。"
+        }
       ],
       "acceptance": [
         "启动日志包含版本、profile、复位原因和内存自检结果。",
@@ -453,27 +773,75 @@
         "现有 profile 输出兼容或明确迁移。"
       ],
       "blocks_flash": true,
-      "depends_on": ["boot.reset-cause", "boot.memory-selftest"]
+      "depends_on": [
+        "boot.reset-cause",
+        "boot.memory-selftest"
+      ]
     },
     {
       "id": "exception.interrupt",
       "title": "Timer1 中断开发子集",
       "status": "simulated",
-      "profile": ["interrupt"],
+      "profile": [
+        "interrupt"
+      ],
       "modules": {
-        "firmware": ["firmware/src/interrupt_main.c", "firmware/src/interrupt_vectors.S", "firmware/include/interrupt.h"],
-        "emulator": ["emulator/em10/interrupt.py", "emulator/em10/cpu.py"],
+        "firmware": [
+          "firmware/src/interrupt_main.c",
+          "firmware/src/interrupt_vectors.S",
+          "firmware/include/interrupt.h"
+        ],
+        "emulator": [
+          "emulator/em10/interrupt.py",
+          "emulator/em10/cpu.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-interrupt"],
+      "build_targets": [
+        "firmware-interrupt"
+      ],
       "tests": [
-        {"id": "test:interrupt:route", "kind": "unit", "path": "tests/test_interrupt.py", "case": "InterruptTests.test_route_pending_iagar_and_vector", "state": "present"},
-        {"id": "test:interrupt:rti", "kind": "unit", "path": "tests/test_interrupt.py", "case": "InterruptTests.test_cpu_takes_and_returns_from_interrupt", "state": "present"}
+        {
+          "id": "test:interrupt:route",
+          "kind": "unit",
+          "path": "tests/test_interrupt.py",
+          "case": "InterruptTests.test_route_pending_iagar_and_vector",
+          "state": "present"
+        },
+        {
+          "id": "test:interrupt:rti",
+          "kind": "unit",
+          "path": "tests/test_interrupt.py",
+          "case": "InterruptTests.test_cpu_takes_and_returns_from_interrupt",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:interrupt:doc", "kind": "documentation", "path": "docs/interrupts.md", "state": "present", "summary": "IVAR/GxICR/IAGR、Timer1 IRQ 58 和 rti 开发模型。"},
-        {"id": "evidence:interrupt:tests", "kind": "test-source", "path": "tests/test_interrupt.py", "state": "present", "summary": "中断路由、Timer1 和 CPU 中断返回测试。"},
-        {"id": "evidence:interrupt:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "实机中断时序和路由尚未验证。", "requirements": ["受控实机中断注入", "路由与时序记录", "可复现的 rti 返回证据"]}
+        {
+          "id": "evidence:interrupt:doc",
+          "kind": "documentation",
+          "path": "docs/interrupts.md",
+          "state": "present",
+          "summary": "IVAR/GxICR/IAGR、Timer1 IRQ 58 和 rti 开发模型。"
+        },
+        {
+          "id": "evidence:interrupt:tests",
+          "kind": "test-source",
+          "path": "tests/test_interrupt.py",
+          "state": "present",
+          "summary": "中断路由、Timer1 和 CPU 中断返回测试。"
+        },
+        {
+          "id": "evidence:interrupt:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "实机中断时序和路由尚未验证。",
+          "requirements": [
+            "受控实机中断注入",
+            "路由与时序记录",
+            "可复现的 rti 返回证据"
+          ]
+        }
       ],
       "acceptance": [
         "Timer1 IRQ 58 可路由到 level 1。",
@@ -481,28 +849,74 @@
         "中断次数和最后向量可确定性验证。"
       ],
       "blocks_flash": true,
-      "depends_on": ["boot.profile-entry"]
+      "depends_on": [
+        "boot.profile-entry"
+      ]
     },
     {
       "id": "exception.context",
       "title": "异常与完整寄存器上下文",
       "status": "implemented",
-      "profile": ["exception"],
+      "profile": [
+        "exception"
+      ],
       "modules": {
         "firmware": [],
-        "emulator": ["emulator/em10/exception.py", "emulator/em10/cpu.py"],
+        "emulator": [
+          "emulator/em10/exception.py",
+          "emulator/em10/cpu.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-exception"],
+      "build_targets": [
+        "firmware-exception"
+      ],
       "tests": [
-        {"id": "test:exception:injection", "kind": "unit", "path": "tests/test_exception.py", "case": "ExceptionTests.test_injection_and_context_restore", "state": "present"},
-        {"id": "test:exception:nested", "kind": "unit", "path": "tests/test_exception.py", "case": "ExceptionTests.test_nested_interrupt_preserves_exception_frame", "state": "present"},
-        {"id": "test:exception:illegal", "kind": "unit", "path": "tests/test_exception.py", "case": "ExceptionTests.test_illegal_instruction_enters_exception_vector", "state": "present"},
-        {"id": "test:exception:misaligned", "kind": "unit", "path": "tests/test_exception.py", "case": "ExceptionTests.test_misaligned_access_enters_exception_vector", "state": "present"}
+        {
+          "id": "test:exception:injection",
+          "kind": "unit",
+          "path": "tests/test_exception.py",
+          "case": "ExceptionTests.test_injection_and_context_restore",
+          "state": "present"
+        },
+        {
+          "id": "test:exception:nested",
+          "kind": "unit",
+          "path": "tests/test_exception.py",
+          "case": "ExceptionTests.test_nested_interrupt_preserves_exception_frame",
+          "state": "present"
+        },
+        {
+          "id": "test:exception:illegal",
+          "kind": "unit",
+          "path": "tests/test_exception.py",
+          "case": "ExceptionTests.test_illegal_instruction_enters_exception_vector",
+          "state": "present"
+        },
+        {
+          "id": "test:exception:misaligned",
+          "kind": "unit",
+          "path": "tests/test_exception.py",
+          "case": "ExceptionTests.test_misaligned_access_enters_exception_vector",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:exception:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.0.2-dev", "state": "present", "summary": "异常陷阱和完整上下文切换已纳入版本目标。"},
-        {"id": "evidence:exception:report", "kind": "test-source", "path": "tests/test_exception.py", "state": "present", "summary": "异常注入、非法指令、未对齐访问、嵌套中断和完整上下文恢复已通过测试。"}
+        {
+          "id": "evidence:exception:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.0.2-dev",
+          "state": "present",
+          "summary": "异常陷阱和完整上下文切换已纳入版本目标。"
+        },
+        {
+          "id": "evidence:exception:report",
+          "kind": "test-source",
+          "path": "tests/test_exception.py",
+          "state": "present",
+          "summary": "异常注入、非法指令、未对齐访问、嵌套中断和完整上下文恢复已通过测试。"
+        }
       ],
       "acceptance": [
         "异常向量和入口可确定性触发。",
@@ -510,27 +924,70 @@
         "嵌套中断具有明确优先级和栈行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["exception.interrupt"]
+      "depends_on": [
+        "exception.interrupt"
+      ]
     },
     {
       "id": "exception.mailbox",
       "title": "核间 mailbox 与超时语义",
       "status": "implemented",
-      "profile": ["exception", "multicore"],
+      "profile": [
+        "exception",
+        "multicore"
+      ],
       "modules": {
         "firmware": [],
-        "emulator": ["emulator/em10/mailbox.py", "emulator/em10/multicore.py"],
+        "emulator": [
+          "emulator/em10/mailbox.py",
+          "emulator/em10/multicore.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-exception", "firmware-multicore", "emulator-multicore"],
+      "build_targets": [
+        "firmware-exception",
+        "firmware-multicore",
+        "emulator-multicore"
+      ],
       "tests": [
-        {"id": "test:mailbox:semantics", "kind": "unit", "path": "tests/test_mailbox.py", "case": "MailboxTests.test_send_receive_full_timeout", "state": "present"},
-        {"id": "test:mailbox:idle-hook", "kind": "unit", "path": "tests/test_mailbox.py", "case": "MailboxTests.test_blocking_send_is_released_by_idle_hook", "state": "present"},
-        {"id": "test:mailbox:external-clock", "kind": "unit", "path": "tests/test_mailbox.py", "case": "MailboxTests.test_external_clock_requires_idle_hook", "state": "present"}
+        {
+          "id": "test:mailbox:semantics",
+          "kind": "unit",
+          "path": "tests/test_mailbox.py",
+          "case": "MailboxTests.test_send_receive_full_timeout",
+          "state": "present"
+        },
+        {
+          "id": "test:mailbox:idle-hook",
+          "kind": "unit",
+          "path": "tests/test_mailbox.py",
+          "case": "MailboxTests.test_blocking_send_is_released_by_idle_hook",
+          "state": "present"
+        },
+        {
+          "id": "test:mailbox:external-clock",
+          "kind": "unit",
+          "path": "tests/test_mailbox.py",
+          "case": "MailboxTests.test_external_clock_requires_idle_hook",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:mailbox:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.0.2-dev", "state": "present", "summary": "mailbox 已纳入版本目标。"},
-        {"id": "evidence:mailbox:report", "kind": "test-source", "path": "tests/test_mailbox.py", "state": "present", "summary": "FIFO、满队列、超时、空闲 hook、外部时钟和关闭语义已通过测试。"}
+        {
+          "id": "evidence:mailbox:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.0.2-dev",
+          "state": "present",
+          "summary": "mailbox 已纳入版本目标。"
+        },
+        {
+          "id": "evidence:mailbox:report",
+          "kind": "test-source",
+          "path": "tests/test_mailbox.py",
+          "state": "present",
+          "summary": "FIFO、满队列、超时、空闲 hook、外部时钟和关闭语义已通过测试。"
+        }
       ],
       "acceptance": [
         "发送、接收、满队列和超时行为确定。",
@@ -538,27 +995,68 @@
         "为调度器提供明确 hook 和错误码。"
       ],
       "blocks_flash": true,
-      "depends_on": ["exception.context"]
+      "depends_on": [
+        "exception.context"
+      ]
     },
     {
       "id": "multicore.startup",
       "title": "三核独立启动与停机",
       "status": "implemented",
-      "profile": ["multicore"],
+      "profile": [
+        "multicore"
+      ],
       "modules": {
         "firmware": [],
-        "emulator": ["emulator/em10/multicore.py", "emulator/em10/cpu.py"],
+        "emulator": [
+          "emulator/em10/multicore.py",
+          "emulator/em10/cpu.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-multicore", "emulator-multicore"],
+      "build_targets": [
+        "firmware-multicore",
+        "emulator-multicore"
+      ],
       "tests": [
-        {"id": "test:multicore:startup", "kind": "unit", "path": "tests/test_multicore.py", "case": "MulticoreTests.test_three_core_startup", "state": "present"},
-        {"id": "test:multicore:heartbeat", "kind": "unit", "path": "tests/test_multicore.py", "case": "MulticoreTests.test_heartbeat_timeout", "state": "present"},
-        {"id": "test:multicore:reset", "kind": "unit", "path": "tests/test_multicore.py", "case": "MulticoreTests.test_reset_restores_core_contract", "state": "present"}
+        {
+          "id": "test:multicore:startup",
+          "kind": "unit",
+          "path": "tests/test_multicore.py",
+          "case": "MulticoreTests.test_three_core_startup",
+          "state": "present"
+        },
+        {
+          "id": "test:multicore:heartbeat",
+          "kind": "unit",
+          "path": "tests/test_multicore.py",
+          "case": "MulticoreTests.test_heartbeat_timeout",
+          "state": "present"
+        },
+        {
+          "id": "test:multicore:reset",
+          "kind": "unit",
+          "path": "tests/test_multicore.py",
+          "case": "MulticoreTests.test_reset_restores_core_contract",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:multicore:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "三核启动和核间同步已纳入版本目标。"},
-        {"id": "evidence:multicore:report", "kind": "test-source", "path": "tests/test_multicore.py", "state": "present", "summary": "CPU0/1/2 独立寄存器、栈、释放、停机、复位和心跳超时已通过确定性测试。"}
+        {
+          "id": "evidence:multicore:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "三核启动和核间同步已纳入版本目标。"
+        },
+        {
+          "id": "evidence:multicore:report",
+          "kind": "test-source",
+          "path": "tests/test_multicore.py",
+          "state": "present",
+          "summary": "CPU0/1/2 独立寄存器、栈、释放、停机、复位和心跳超时已通过确定性测试。"
+        }
       ],
       "acceptance": [
         "CPU0/1/2 具有独立寄存器、栈和状态。",
@@ -566,26 +1064,62 @@
         "共享内存竞争行为可复现。"
       ],
       "blocks_flash": true,
-      "depends_on": ["exception.context", "exception.mailbox"]
+      "depends_on": [
+        "exception.context",
+        "exception.mailbox"
+      ]
     },
     {
       "id": "multicore.sync",
       "title": "同步屏障与死锁检测",
       "status": "implemented",
-      "profile": ["multicore"],
+      "profile": [
+        "multicore"
+      ],
       "modules": {
         "firmware": [],
-        "emulator": ["emulator/em10/multicore.py", "emulator/em10/mailbox.py"],
+        "emulator": [
+          "emulator/em10/multicore.py",
+          "emulator/em10/mailbox.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-multicore", "emulator-multicore"],
+      "build_targets": [
+        "firmware-multicore",
+        "emulator-multicore"
+      ],
       "tests": [
-        {"id": "test:multicore:barrier", "kind": "unit", "path": "tests/test_multicore.py", "case": "MulticoreTests.test_barrier_and_deadlock", "state": "present"},
-        {"id": "test:multicore:stress", "kind": "unit", "path": "tests/test_multicore.py", "case": "MulticoreTests.test_shared_memory_stress_and_mailbox", "state": "present"}
+        {
+          "id": "test:multicore:barrier",
+          "kind": "unit",
+          "path": "tests/test_multicore.py",
+          "case": "MulticoreTests.test_barrier_and_deadlock",
+          "state": "present"
+        },
+        {
+          "id": "test:multicore:stress",
+          "kind": "unit",
+          "path": "tests/test_multicore.py",
+          "case": "MulticoreTests.test_shared_memory_stress_and_mailbox",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:multicore:sync-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "核间同步已纳入版本目标。"},
-        {"id": "evidence:multicore:sync-report", "kind": "test-source", "path": "tests/test_multicore.py", "state": "present", "summary": "可重复屏障、死锁超时、共享计数和跨核 mailbox 顺序已通过测试。"}
+        {
+          "id": "evidence:multicore:sync-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "核间同步已纳入版本目标。"
+        },
+        {
+          "id": "evidence:multicore:sync-report",
+          "kind": "test-source",
+          "path": "tests/test_multicore.py",
+          "state": "present",
+          "summary": "可重复屏障、死锁超时、共享计数和跨核 mailbox 顺序已通过测试。"
+        }
       ],
       "acceptance": [
         "同步屏障在确定调度下正确释放。",
@@ -593,24 +1127,49 @@
         "共享内存竞争测试可重复。"
       ],
       "blocks_flash": true,
-      "depends_on": ["multicore.startup"]
+      "depends_on": [
+        "multicore.startup"
+      ]
     },
     {
       "id": "multicore.hardware-release",
       "title": "真实次级核释放与缓存维护",
       "status": "blocked",
-      "profile": ["multicore", "hardware"],
+      "profile": [
+        "multicore",
+        "hardware"
+      ],
       "modules": {
         "firmware": [],
         "emulator": [],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:multicore-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_multicore_release_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:multicore-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_multicore_release_evidence_missing",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:multicore:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少次级核释放寄存器、缓存维护、核间中断和 wait loop 的受控实机证据。", "requirements": ["次级核释放寄存器与时序记录", "缓存维护和共享内存一致性测量", "核间 mailbox/IRQ 120 时序与压力测试", "受控实机三核启动和停机记录"]}
+        {
+          "id": "evidence:multicore:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少次级核释放寄存器、缓存维护、核间中断和 wait loop 的受控实机证据。",
+          "requirements": [
+            "次级核释放寄存器与时序记录",
+            "缓存维护和共享内存一致性测量",
+            "核间 mailbox/IRQ 120 时序与压力测试",
+            "受控实机三核启动和停机记录"
+          ]
+        }
       ],
       "acceptance": [
         "释放序列和 wait loop 地址具有受控实机证据。",
@@ -618,28 +1177,66 @@
         "证据齐全前不访问真实次级核释放寄存器。"
       ],
       "blocks_flash": true,
-      "depends_on": ["multicore.startup"],
+      "depends_on": [
+        "multicore.startup"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实次级核释放、缓存维护和核间中断时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实次级核释放、缓存维护和核间中断时序证据缺失。"
+        }
       ]
     },
     {
       "id": "storage.block-device",
       "title": "块设备抽象",
       "status": "planned",
-      "profile": ["storage", "capture", "recovery"],
+      "profile": [
+        "storage",
+        "capture",
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/include/block_device.h", "firmware/src/block_device.c"],
-        "emulator": ["emulator/em10/block_device.py"],
+        "firmware": [
+          "firmware/include/block_device.h",
+          "firmware/src/block_device.c"
+        ],
+        "emulator": [
+          "emulator/em10/block_device.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-storage", "emulator-storage", "firmware-capture", "firmware-recovery", "emulator-recovery"],
+      "build_targets": [
+        "firmware-storage",
+        "emulator-storage",
+        "firmware-capture",
+        "firmware-recovery",
+        "emulator-recovery"
+      ],
       "tests": [
-        {"id": "test:storage:block-api", "kind": "unit", "path": "tests/test_block_device.py", "case": "BlockDeviceTests.test_read_write_and_errors", "state": "planned"}
+        {
+          "id": "test:storage:block-api",
+          "kind": "unit",
+          "path": "tests/test_block_device.py",
+          "case": "BlockDeviceTests.test_read_write_and_errors",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:storage:block-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "SD 读取和 FAT32 已纳入版本目标。"},
-        {"id": "evidence:storage:block-report", "kind": "test-report", "state": "missing", "summary": "块设备读写、只读和错误注入报告尚未生成。"}
+        {
+          "id": "evidence:storage:block-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "SD 读取和 FAT32 已纳入版本目标。"
+        },
+        {
+          "id": "evidence:storage:block-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "块设备读写、只读和错误注入报告尚未生成。"
+        }
       ],
       "acceptance": [
         "读取、写入、擦除和状态查询接口统一。",
@@ -647,26 +1244,61 @@
         "硬件控制器接口与软件模型解耦。"
       ],
       "blocks_flash": true,
-      "depends_on": ["contract.schema"]
+      "depends_on": [
+        "contract.schema"
+      ]
     },
     {
       "id": "storage.sd-model",
       "title": "SD 卡确定性模型",
       "status": "planned",
-      "profile": ["storage"],
+      "profile": [
+        "storage"
+      ],
       "modules": {
-        "firmware": ["firmware/src/storage_main.c"],
-        "emulator": ["emulator/em10/sd.py"],
+        "firmware": [
+          "firmware/src/storage_main.c"
+        ],
+        "emulator": [
+          "emulator/em10/sd.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-storage", "emulator-storage"],
+      "build_targets": [
+        "firmware-storage",
+        "emulator-storage"
+      ],
       "tests": [
-        {"id": "test:storage:sd-model", "kind": "unit", "path": "tests/test_sd.py", "case": "SdTests.test_init_read_write", "state": "planned"},
-        {"id": "test:storage:sd-failures", "kind": "unit", "path": "tests/test_sd.py", "case": "SdTests.test_init_failure_and_bad_blocks", "state": "planned"}
+        {
+          "id": "test:storage:sd-model",
+          "kind": "unit",
+          "path": "tests/test_sd.py",
+          "case": "SdTests.test_init_read_write",
+          "state": "planned"
+        },
+        {
+          "id": "test:storage:sd-failures",
+          "kind": "unit",
+          "path": "tests/test_sd.py",
+          "case": "SdTests.test_init_failure_and_bad_blocks",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:storage:sd-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "SD 读取已纳入版本目标。"},
-        {"id": "evidence:storage:sd-report", "kind": "test-report", "state": "missing", "summary": "SD 初始化、读写和坏卡模型报告尚未生成。"}
+        {
+          "id": "evidence:storage:sd-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "SD 读取已纳入版本目标。"
+        },
+        {
+          "id": "evidence:storage:sd-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "SD 初始化、读写和坏卡模型报告尚未生成。"
+        }
       ],
       "acceptance": [
         "SD 初始化、读取、写入和摘要一致可验证。",
@@ -674,26 +1306,66 @@
         "模型不宣称真实 SD 时序或电气行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["storage.block-device"]
+      "depends_on": [
+        "storage.block-device"
+      ]
     },
     {
       "id": "storage.fat32",
       "title": "FAT32 镜像、挂载与文件读写",
       "status": "planned",
-      "profile": ["storage", "capture"],
+      "profile": [
+        "storage",
+        "capture"
+      ],
       "modules": {
-        "firmware": ["firmware/src/fat32.c", "firmware/include/fat32.h"],
-        "emulator": ["emulator/em10/sd.py"],
-        "protocol": ["protocol/fat32.py"]
+        "firmware": [
+          "firmware/src/fat32.c",
+          "firmware/include/fat32.h"
+        ],
+        "emulator": [
+          "emulator/em10/sd.py"
+        ],
+        "protocol": [
+          "protocol/fat32.py"
+        ]
       },
-      "build_targets": ["firmware-storage", "emulator-storage", "firmware-capture"],
+      "build_targets": [
+        "firmware-storage",
+        "emulator-storage",
+        "firmware-capture"
+      ],
       "tests": [
-        {"id": "test:storage:fat32-roundtrip", "kind": "unit", "path": "tests/test_fat32.py", "case": "Fat32Tests.test_mount_enumerate_read_write", "state": "planned"},
-        {"id": "test:storage:fat32-failures", "kind": "unit", "path": "tests/test_fat32.py", "case": "Fat32Tests.test_full_readonly_and_corruption", "state": "planned"}
+        {
+          "id": "test:storage:fat32-roundtrip",
+          "kind": "unit",
+          "path": "tests/test_fat32.py",
+          "case": "Fat32Tests.test_mount_enumerate_read_write",
+          "state": "planned"
+        },
+        {
+          "id": "test:storage:fat32-failures",
+          "kind": "unit",
+          "path": "tests/test_fat32.py",
+          "case": "Fat32Tests.test_full_readonly_and_corruption",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:storage:fat32-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.1.0-dev", "state": "present", "summary": "FAT32 已纳入版本目标。"},
-        {"id": "evidence:storage:fat32-report", "kind": "test-report", "state": "missing", "summary": "FAT32 挂载、枚举、读写和负向测试报告尚未生成。"}
+        {
+          "id": "evidence:storage:fat32-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.1.0-dev",
+          "state": "present",
+          "summary": "FAT32 已纳入版本目标。"
+        },
+        {
+          "id": "evidence:storage:fat32-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "FAT32 挂载、枚举、读写和负向测试报告尚未生成。"
+        }
       ],
       "acceptance": [
         "FAT32 镜像可生成、挂载和枚举。",
@@ -701,24 +1373,54 @@
         "空间不足、只读和损坏文件系统具有明确失败行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["storage.sd-model"]
+      "depends_on": [
+        "storage.sd-model"
+      ]
     },
     {
       "id": "storage.sd-controller",
       "title": "真实 SD 控制器驱动接口",
       "status": "blocked",
-      "profile": ["storage", "hardware"],
+      "profile": [
+        "storage",
+        "hardware"
+      ],
       "modules": {
-        "firmware": ["firmware/include/sd_controller.h", "firmware/src/sd_controller.c"],
-        "emulator": ["emulator/em10/sd.py"],
+        "firmware": [
+          "firmware/include/sd_controller.h",
+          "firmware/src/sd_controller.c"
+        ],
+        "emulator": [
+          "emulator/em10/sd.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:sd-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_sd_controller_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:sd-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_sd_controller_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:sd-controller:register-map", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 SD 控制器寄存器、时钟、时序和电气证据。", "requirements": ["控制器寄存器映射与位定义", "SD 初始化和传输时序", "时钟、电压和引脚电气证据", "受控实机读写与错误恢复记录"]}
+        {
+          "id": "evidence:sd-controller:register-map",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 SD 控制器寄存器、时钟、时序和电气证据。",
+          "requirements": [
+            "控制器寄存器映射与位定义",
+            "SD 初始化和传输时序",
+            "时钟、电压和引脚电气证据",
+            "受控实机读写与错误恢复记录"
+          ]
+        }
       ],
       "acceptance": [
         "驱动接口与 SD 软件模型解耦。",
@@ -726,29 +1428,72 @@
         "未取得证据前不执行真实寄存器访问。"
       ],
       "blocks_flash": true,
-      "depends_on": ["storage.block-device"],
+      "depends_on": [
+        "storage.block-device"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 SD 控制器寄存器、时序和电气证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 SD 控制器寄存器、时序和电气证据缺失。"
+        }
       ]
     },
     {
       "id": "text.layout-osd",
       "title": "确定性文本布局与 OSD 渲染",
       "status": "planned",
-      "profile": ["text", "camera", "capture"],
+      "profile": [
+        "text",
+        "camera",
+        "capture"
+      ],
       "modules": {
-        "firmware": ["firmware/include/text.h", "firmware/src/text.c"],
-        "emulator": ["emulator/em10/frame.py", "emulator/em10/camera.py"],
+        "firmware": [
+          "firmware/include/text.h",
+          "firmware/src/text.c"
+        ],
+        "emulator": [
+          "emulator/em10/frame.py",
+          "emulator/em10/camera.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-text", "firmware-camera", "firmware-capture"],
+      "build_targets": [
+        "firmware-text",
+        "firmware-camera",
+        "firmware-capture"
+      ],
       "tests": [
-        {"id": "test:text:deterministic-frame", "kind": "unit", "path": "tests/test_text.py", "case": "TextTests.test_deterministic_frame", "state": "planned"},
-        {"id": "test:text:no-stock-font", "kind": "unit", "path": "tests/test_text.py", "case": "TextTests.test_project_font_only", "state": "planned"}
+        {
+          "id": "test:text:deterministic-frame",
+          "kind": "unit",
+          "path": "tests/test_text.py",
+          "case": "TextTests.test_deterministic_frame",
+          "state": "planned"
+        },
+        {
+          "id": "test:text:no-stock-font",
+          "kind": "unit",
+          "path": "tests/test_text.py",
+          "case": "TextTests.test_project_font_only",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:text:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.0.2-dev", "state": "present", "summary": "屏幕文本输出已列为未完成项。"},
-        {"id": "evidence:text:report", "kind": "test-report", "state": "missing", "summary": "文本帧确定性报告尚未生成。"}
+        {
+          "id": "evidence:text:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.0.2-dev",
+          "state": "present",
+          "summary": "屏幕文本输出已列为未完成项。"
+        },
+        {
+          "id": "evidence:text:report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "文本帧确定性报告尚未生成。"
+        }
       ],
       "acceptance": [
         "项目自制最小字体可绘制确定性文本帧。",
@@ -756,26 +1501,64 @@
         "OSD 合成与预览、拍摄和回放行为一致。"
       ],
       "blocks_flash": true,
-      "depends_on": ["camera.preview"]
+      "depends_on": [
+        "camera.preview"
+      ]
     },
     {
       "id": "capture.format",
       "title": "拍摄文件格式与元数据",
       "status": "planned",
-      "profile": ["capture"],
+      "profile": [
+        "capture"
+      ],
       "modules": {
-        "firmware": ["firmware/include/capture.h", "firmware/src/capture.c"],
-        "emulator": ["emulator/em10/camera.py"],
-        "protocol": ["protocol/capture.py"]
+        "firmware": [
+          "firmware/include/capture.h",
+          "firmware/src/capture.c"
+        ],
+        "emulator": [
+          "emulator/em10/camera.py"
+        ],
+        "protocol": [
+          "protocol/capture.py"
+        ]
       },
-      "build_targets": ["firmware-capture", "candidate-package"],
+      "build_targets": [
+        "firmware-capture",
+        "candidate-package"
+      ],
       "tests": [
-        {"id": "test:capture:format", "kind": "unit", "path": "tests/test_capture.py", "case": "CaptureTests.test_format_and_metadata", "state": "planned"},
-        {"id": "test:capture:corruption", "kind": "unit", "path": "tests/test_capture.py", "case": "CaptureTests.test_corrupt_file", "state": "planned"}
+        {
+          "id": "test:capture:format",
+          "kind": "unit",
+          "path": "tests/test_capture.py",
+          "case": "CaptureTests.test_format_and_metadata",
+          "state": "planned"
+        },
+        {
+          "id": "test:capture:corruption",
+          "kind": "unit",
+          "path": "tests/test_capture.py",
+          "case": "CaptureTests.test_corrupt_file",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:capture:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.0.2-dev", "state": "present", "summary": "SD 拍摄存储已列为未完成项。"},
-        {"id": "evidence:capture:format-report", "kind": "test-report", "state": "missing", "summary": "拍摄格式和元数据测试尚未生成。"}
+        {
+          "id": "evidence:capture:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.0.2-dev",
+          "state": "present",
+          "summary": "SD 拍摄存储已列为未完成项。"
+        },
+        {
+          "id": "evidence:capture:format-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "拍摄格式和元数据测试尚未生成。"
+        }
       ],
       "acceptance": [
         "拍摄文件包含版本、尺寸、格式、元数据和摘要。",
@@ -783,26 +1566,67 @@
         "损坏文件具有明确拒绝行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["camera.capture-playback", "storage.block-device"]
+      "depends_on": [
+        "camera.capture-playback",
+        "storage.block-device"
+      ]
     },
     {
       "id": "capture.storage",
       "title": "拍摄落盘与读回摘要",
       "status": "planned",
-      "profile": ["capture", "storage"],
+      "profile": [
+        "capture",
+        "storage"
+      ],
       "modules": {
-        "firmware": ["firmware/src/capture.c", "firmware/src/fat32.c"],
-        "emulator": ["emulator/em10/storage.py"],
-        "protocol": ["protocol/capture.py"]
+        "firmware": [
+          "firmware/src/capture.c",
+          "firmware/src/fat32.c"
+        ],
+        "emulator": [
+          "emulator/em10/storage.py"
+        ],
+        "protocol": [
+          "protocol/capture.py"
+        ]
       },
-      "build_targets": ["firmware-capture", "firmware-storage", "emulator-storage"],
+      "build_targets": [
+        "firmware-capture",
+        "firmware-storage",
+        "emulator-storage"
+      ],
       "tests": [
-        {"id": "test:capture:roundtrip", "kind": "unit", "path": "tests/test_capture.py", "case": "CaptureTests.test_write_read_digest", "state": "planned"},
-        {"id": "test:capture:full", "kind": "unit", "path": "tests/test_capture.py", "case": "CaptureTests.test_storage_full", "state": "planned"}
+        {
+          "id": "test:capture:roundtrip",
+          "kind": "unit",
+          "path": "tests/test_capture.py",
+          "case": "CaptureTests.test_write_read_digest",
+          "state": "planned"
+        },
+        {
+          "id": "test:capture:full",
+          "kind": "unit",
+          "path": "tests/test_capture.py",
+          "case": "CaptureTests.test_storage_full",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:capture:storage-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "0.0.2-dev", "state": "present", "summary": "SD 拍摄存储已列为未完成项。"},
-        {"id": "evidence:capture:storage-report", "kind": "test-report", "state": "missing", "summary": "拍摄落盘和读回摘要报告尚未生成。"}
+        {
+          "id": "evidence:capture:storage-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "0.0.2-dev",
+          "state": "present",
+          "summary": "SD 拍摄存储已列为未完成项。"
+        },
+        {
+          "id": "evidence:capture:storage-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "拍摄落盘和读回摘要报告尚未生成。"
+        }
       ],
       "acceptance": [
         "拍摄可写入块设备并读回一致摘要。",
@@ -810,27 +1634,76 @@
         "文件名、元数据和文件内容关联可验证。"
       ],
       "blocks_flash": true,
-      "depends_on": ["capture.format", "storage.fat32"]
+      "depends_on": [
+        "capture.format",
+        "storage.fat32"
+      ]
     },
     {
       "id": "camera.preview",
       "title": "合成相机预览与显示链",
       "status": "simulated",
-      "profile": ["camera"],
+      "profile": [
+        "camera"
+      ],
       "modules": {
-        "firmware": ["firmware/src/camera_main.c", "firmware/include/camera.h"],
-        "emulator": ["emulator/em10/camera.py", "emulator/em10/frame.py"],
-        "protocol": ["protocol/emfw.py"]
+        "firmware": [
+          "firmware/src/camera_main.c",
+          "firmware/include/camera.h"
+        ],
+        "emulator": [
+          "emulator/em10/camera.py",
+          "emulator/em10/frame.py"
+        ],
+        "protocol": [
+          "protocol/emfw.py"
+        ]
       },
-      "build_targets": ["firmware-camera"],
+      "build_targets": [
+        "firmware-camera"
+      ],
       "tests": [
-        {"id": "test:camera:preview", "kind": "unit", "path": "tests/test_camera.py", "case": "CameraTests.test_preview_produces_frame_and_vsync_status", "state": "present"},
-        {"id": "test:camera:keys", "kind": "unit", "path": "tests/test_camera.py", "case": "CameraTests.test_key_queue_preserves_order", "state": "present"}
+        {
+          "id": "test:camera:preview",
+          "kind": "unit",
+          "path": "tests/test_camera.py",
+          "case": "CameraTests.test_preview_produces_frame_and_vsync_status",
+          "state": "present"
+        },
+        {
+          "id": "test:camera:keys",
+          "kind": "unit",
+          "path": "tests/test_camera.py",
+          "case": "CameraTests.test_key_queue_preserves_order",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:camera:preview-doc", "kind": "documentation", "path": "docs/camera-simulation.md", "state": "present", "summary": "DCON/FE 与合成传感器预览模型。"},
-        {"id": "evidence:camera:preview-tests", "kind": "test-source", "path": "tests/test_camera.py", "state": "present", "summary": "预览帧、vsync、按键 FIFO 和 PNG 输出测试。"},
-        {"id": "evidence:camera:preview-hardware", "kind": "hardware-evidence", "state": "missing", "summary": "真实传感器、显示链和时序尚未验证。", "requirements": ["真实传感器输出与 FE 时序", "DCON 显示链实测", "帧缓冲和 DMA 一致性证据"]}
+        {
+          "id": "evidence:camera:preview-doc",
+          "kind": "documentation",
+          "path": "docs/camera-simulation.md",
+          "state": "present",
+          "summary": "DCON/FE 与合成传感器预览模型。"
+        },
+        {
+          "id": "evidence:camera:preview-tests",
+          "kind": "test-source",
+          "path": "tests/test_camera.py",
+          "state": "present",
+          "summary": "预览帧、vsync、按键 FIFO 和 PNG 输出测试。"
+        },
+        {
+          "id": "evidence:camera:preview-hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "真实传感器、显示链和时序尚未验证。",
+          "requirements": [
+            "真实传感器输出与 FE 时序",
+            "DCON 显示链实测",
+            "帧缓冲和 DMA 一致性证据"
+          ]
+        }
       ],
       "acceptance": [
         "预览状态、帧数、vsync 和帧哈希可确定性验证。",
@@ -838,27 +1711,75 @@
         "明确区分合成画面与真实传感器证据。"
       ],
       "blocks_flash": true,
-      "depends_on": ["protocol.emfw"]
+      "depends_on": [
+        "protocol.emfw"
+      ]
     },
     {
       "id": "camera.capture-playback",
       "title": "合成对焦、拍摄与回放状态机",
       "status": "simulated",
-      "profile": ["camera", "capture"],
+      "profile": [
+        "camera",
+        "capture"
+      ],
       "modules": {
-        "firmware": ["firmware/src/camera_main.c", "firmware/include/camera.h"],
-        "emulator": ["emulator/em10/camera.py", "emulator/em10/scenario.py"],
+        "firmware": [
+          "firmware/src/camera_main.c",
+          "firmware/include/camera.h"
+        ],
+        "emulator": [
+          "emulator/em10/camera.py",
+          "emulator/em10/scenario.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-camera", "firmware-capture"],
+      "build_targets": [
+        "firmware-camera",
+        "firmware-capture"
+      ],
       "tests": [
-        {"id": "test:camera:capture", "kind": "unit", "path": "tests/test_camera.py", "case": "CameraTests.test_capture_focuses_then_finishes", "state": "present"},
-        {"id": "test:camera:osd", "kind": "unit", "path": "tests/test_camera.py", "case": "CameraTests.test_capture_composition_excludes_osd", "state": "present"}
+        {
+          "id": "test:camera:capture",
+          "kind": "unit",
+          "path": "tests/test_camera.py",
+          "case": "CameraTests.test_capture_focuses_then_finishes",
+          "state": "present"
+        },
+        {
+          "id": "test:camera:osd",
+          "kind": "unit",
+          "path": "tests/test_camera.py",
+          "case": "CameraTests.test_capture_composition_excludes_osd",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:camera:capture-doc", "kind": "documentation", "path": "docs/camera-simulation.md", "state": "present", "summary": "对焦、拍摄和回放均为确定性合成模型。"},
-        {"id": "evidence:camera:capture-tests", "kind": "test-source", "path": "tests/test_camera.py", "state": "present", "summary": "对焦、拍摄、回放和 OSD 合成测试。"},
-        {"id": "evidence:camera:capture-hardware", "kind": "hardware-evidence", "state": "missing", "summary": "真实 AF、JPEG 和镜头动作尚未验证。", "requirements": ["真实 AF 指标与镜头动作", "JPEG 硬件或软件编码证据", "拍摄存储与读回实测"]}
+        {
+          "id": "evidence:camera:capture-doc",
+          "kind": "documentation",
+          "path": "docs/camera-simulation.md",
+          "state": "present",
+          "summary": "对焦、拍摄和回放均为确定性合成模型。"
+        },
+        {
+          "id": "evidence:camera:capture-tests",
+          "kind": "test-source",
+          "path": "tests/test_camera.py",
+          "state": "present",
+          "summary": "对焦、拍摄、回放和 OSD 合成测试。"
+        },
+        {
+          "id": "evidence:camera:capture-hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "真实 AF、JPEG 和镜头动作尚未验证。",
+          "requirements": [
+            "真实 AF 指标与镜头动作",
+            "JPEG 硬件或软件编码证据",
+            "拍摄存储与读回实测"
+          ]
+        }
       ],
       "acceptance": [
         "预览、对焦、拍摄和回放状态转换确定。",
@@ -866,24 +1787,55 @@
         "不宣称真实图像科学或硬件行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["camera.preview"]
+      "depends_on": [
+        "camera.preview"
+      ]
     },
     {
       "id": "hardware.sensor",
       "title": "真实图像传感器驱动接口",
       "status": "blocked",
-      "profile": ["hardware", "camera"],
+      "profile": [
+        "hardware",
+        "camera"
+      ],
       "modules": {
-        "firmware": ["firmware/include/hardware.h", "firmware/src/hardware.c"],
-        "emulator": ["emulator/em10/hardware.py"],
+        "firmware": [
+          "firmware/include/hardware.h",
+          "firmware/src/hardware.c"
+        ],
+        "emulator": [
+          "emulator/em10/hardware.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:sensor-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_sensor_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:sensor-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_sensor_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:sensor:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少真实传感器型号、寄存器、时序、CFA 和电气证据。", "requirements": ["传感器型号与数据手册", "寄存器映射、位定义和初始化序列", "像素时钟、同步、CFA 与输出时序", "供电、电压和引脚电气证据", "受控实机帧输出记录"]}
+        {
+          "id": "evidence:sensor:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少真实传感器型号、寄存器、时序、CFA 和电气证据。",
+          "requirements": [
+            "传感器型号与数据手册",
+            "寄存器映射、位定义和初始化序列",
+            "像素时钟、同步、CFA 与输出时序",
+            "供电、电压和引脚电气证据",
+            "受控实机帧输出记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一传感器接口和模拟后端。",
@@ -891,27 +1843,60 @@
         "缺少证据时不访问真实寄存器。"
       ],
       "blocks_flash": true,
-      "depends_on": ["camera.preview"],
+      "depends_on": [
+        "camera.preview"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实传感器型号、寄存器、时序和电气证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实传感器型号、寄存器、时序和电气证据缺失。"
+        }
       ]
     },
     {
       "id": "hardware.isp",
       "title": "真实 ISP 驱动接口",
       "status": "blocked",
-      "profile": ["hardware", "camera"],
+      "profile": [
+        "hardware",
+        "camera"
+      ],
       "modules": {
-        "firmware": ["firmware/include/hardware.h", "firmware/src/hardware.c"],
-        "emulator": ["emulator/em10/hardware.py"],
+        "firmware": [
+          "firmware/include/hardware.h",
+          "firmware/src/hardware.c"
+        ],
+        "emulator": [
+          "emulator/em10/hardware.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:isp-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_isp_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:isp-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_isp_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:isp:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 ISP 寄存器、pipeline、颜色、DMA 和时序证据。", "requirements": ["ISP 寄存器映射与 pipeline 配置", "输入输出格式、DMA 和内存布局", "颜色、曝光和帧同步时序", "受控实机处理结果与错误记录"]}
+        {
+          "id": "evidence:isp:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 ISP 寄存器、pipeline、颜色、DMA 和时序证据。",
+          "requirements": [
+            "ISP 寄存器映射与 pipeline 配置",
+            "输入输出格式、DMA 和内存布局",
+            "颜色、曝光和帧同步时序",
+            "受控实机处理结果与错误记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一 ISP 接口和确定性模拟后端。",
@@ -919,27 +1904,60 @@
         "不臆造 ISP 寄存器或图像科学参数。"
       ],
       "blocks_flash": true,
-      "depends_on": ["hardware.sensor"],
+      "depends_on": [
+        "hardware.sensor"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 ISP 寄存器、pipeline、DMA 和时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 ISP 寄存器、pipeline、DMA 和时序证据缺失。"
+        }
       ]
     },
     {
       "id": "hardware.af",
       "title": "真实自动对焦驱动接口",
       "status": "blocked",
-      "profile": ["hardware", "camera"],
+      "profile": [
+        "hardware",
+        "camera"
+      ],
       "modules": {
-        "firmware": ["firmware/include/hardware.h", "firmware/src/hardware.c"],
-        "emulator": ["emulator/em10/hardware.py"],
+        "firmware": [
+          "firmware/include/hardware.h",
+          "firmware/src/hardware.c"
+        ],
+        "emulator": [
+          "emulator/em10/hardware.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:af-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_af_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:af-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_af_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:af:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 AF 控制、指标、算法接口和时序证据。", "requirements": ["AF 控制寄存器与状态位", "对焦指标来源和采样时序", "AF 算法输入输出契约", "受控实机对焦与失败恢复记录"]}
+        {
+          "id": "evidence:af:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 AF 控制、指标、算法接口和时序证据。",
+          "requirements": [
+            "AF 控制寄存器与状态位",
+            "对焦指标来源和采样时序",
+            "AF 算法输入输出契约",
+            "受控实机对焦与失败恢复记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一 AF 接口和模拟后端。",
@@ -947,27 +1965,65 @@
         "不宣称真实 AF 准确性。"
       ],
       "blocks_flash": true,
-      "depends_on": ["hardware.sensor", "hardware.isp"],
+      "depends_on": [
+        "hardware.sensor",
+        "hardware.isp"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 AF 控制、指标和时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 AF 控制、指标和时序证据缺失。"
+        }
       ]
     },
     {
       "id": "hardware.jpeg",
       "title": "真实 JPEG 编码驱动接口",
       "status": "blocked",
-      "profile": ["hardware", "camera", "capture"],
+      "profile": [
+        "hardware",
+        "camera",
+        "capture"
+      ],
       "modules": {
-        "firmware": ["firmware/include/hardware.h", "firmware/src/hardware.c"],
-        "emulator": ["emulator/em10/hardware.py"],
-        "protocol": ["protocol/capture.py"]
+        "firmware": [
+          "firmware/include/hardware.h",
+          "firmware/src/hardware.c"
+        ],
+        "emulator": [
+          "emulator/em10/hardware.py"
+        ],
+        "protocol": [
+          "protocol/capture.py"
+        ]
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware", "firmware-capture"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware",
+        "firmware-capture"
+      ],
       "tests": [
-        {"id": "test:hardware:jpeg-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_jpeg_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:jpeg-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_jpeg_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:jpeg:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 JPEG 编码器寄存器、位流、DMA 和时序证据。", "requirements": ["编码器寄存器映射与配置序列", "输入格式、位流和 DMA 行为", "质量、尺寸和完成时序", "受控实机编码与错误恢复记录"]}
+        {
+          "id": "evidence:jpeg:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 JPEG 编码器寄存器、位流、DMA 和时序证据。",
+          "requirements": [
+            "编码器寄存器映射与配置序列",
+            "输入格式、位流和 DMA 行为",
+            "质量、尺寸和完成时序",
+            "受控实机编码与错误恢复记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一 JPEG 接口和模拟后端。",
@@ -975,27 +2031,61 @@
         "不臆造编码器寄存器或位流格式。"
       ],
       "blocks_flash": true,
-      "depends_on": ["hardware.isp", "capture.format"],
+      "depends_on": [
+        "hardware.isp",
+        "capture.format"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 JPEG 编码器寄存器、DMA 和时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 JPEG 编码器寄存器、DMA 和时序证据缺失。"
+        }
       ]
     },
     {
       "id": "hardware.lens",
       "title": "真实镜头驱动接口",
       "status": "blocked",
-      "profile": ["hardware", "camera"],
+      "profile": [
+        "hardware",
+        "camera"
+      ],
       "modules": {
-        "firmware": ["firmware/include/hardware.h", "firmware/src/hardware.c"],
-        "emulator": ["emulator/em10/hardware.py"],
+        "firmware": [
+          "firmware/include/hardware.h",
+          "firmware/src/hardware.c"
+        ],
+        "emulator": [
+          "emulator/em10/hardware.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:lens-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_lens_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:lens-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_lens_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:lens:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少镜头协议、位置反馈、限位和电气证据。", "requirements": ["镜头控制协议与命令时序", "位置反馈、限位和校准数据", "驱动电气与安全约束", "受控实机动作与异常停止记录"]}
+        {
+          "id": "evidence:lens:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少镜头协议、位置反馈、限位和电气证据。",
+          "requirements": [
+            "镜头控制协议与命令时序",
+            "位置反馈、限位和校准数据",
+            "驱动电气与安全约束",
+            "受控实机动作与异常停止记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一镜头接口和模拟后端。",
@@ -1003,27 +2093,61 @@
         "未取得证据前不驱动真实镜头。"
       ],
       "blocks_flash": true,
-      "depends_on": ["hardware.af"],
+      "depends_on": [
+        "hardware.af"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实镜头协议、位置反馈、限位和电气证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实镜头协议、位置反馈、限位和电气证据缺失。"
+        }
       ]
     },
     {
       "id": "usb.device",
       "title": "真实 USB 设备驱动接口",
       "status": "blocked",
-      "profile": ["hardware"],
+      "profile": [
+        "hardware"
+      ],
       "modules": {
-        "firmware": ["firmware/include/usb.h", "firmware/src/usb.c"],
-        "emulator": ["emulator/em10/usb.py"],
-        "protocol": ["protocol/usb.py"]
+        "firmware": [
+          "firmware/include/usb.h",
+          "firmware/src/usb.c"
+        ],
+        "emulator": [
+          "emulator/em10/usb.py"
+        ],
+        "protocol": [
+          "protocol/usb.py"
+        ]
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:usb-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_usb_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:usb-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_usb_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:usb:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 USB 控制器、端点、PHY 和枚举时序证据。", "requirements": ["USB 控制器寄存器与端点映射", "PHY、供电和引脚电气证据", "枚举、传输和中断时序", "受控实机 USB 通信记录"]}
+        {
+          "id": "evidence:usb:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 USB 控制器、端点、PHY 和枚举时序证据。",
+          "requirements": [
+            "USB 控制器寄存器与端点映射",
+            "PHY、供电和引脚电气证据",
+            "枚举、传输和中断时序",
+            "受控实机 USB 通信记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一 USB 接口、协议边界和模拟后端。",
@@ -1031,27 +2155,61 @@
         "不臆造 USB 寄存器或端点行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["contract.schema"],
+      "depends_on": [
+        "contract.schema"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 USB 控制器、端点、PHY 和时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 USB 控制器、端点、PHY 和时序证据缺失。"
+        }
       ]
     },
     {
       "id": "wifi.device",
       "title": "真实 Wi-Fi 驱动接口",
       "status": "blocked",
-      "profile": ["hardware"],
+      "profile": [
+        "hardware"
+      ],
       "modules": {
-        "firmware": ["firmware/include/wifi.h", "firmware/src/wifi.c"],
-        "emulator": ["emulator/em10/wifi.py"],
-        "protocol": ["protocol/wifi.py"]
+        "firmware": [
+          "firmware/include/wifi.h",
+          "firmware/src/wifi.c"
+        ],
+        "emulator": [
+          "emulator/em10/wifi.py"
+        ],
+        "protocol": [
+          "protocol/wifi.py"
+        ]
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware"
+      ],
       "tests": [
-        {"id": "test:hardware:wifi-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_wifi_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:wifi-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_wifi_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:wifi:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 Wi-Fi 芯片型号、总线、固件接口、时序和射频证据。", "requirements": ["芯片型号与总线接口", "寄存器或固件命令协议", "时钟、供电、射频和天线约束", "受控实机连接与错误恢复记录"]}
+        {
+          "id": "evidence:wifi:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 Wi-Fi 芯片型号、总线、固件接口、时序和射频证据。",
+          "requirements": [
+            "芯片型号与总线接口",
+            "寄存器或固件命令协议",
+            "时钟、供电、射频和天线约束",
+            "受控实机连接与错误恢复记录"
+          ]
+        }
       ],
       "acceptance": [
         "提供统一 Wi-Fi 接口、协议边界和模拟后端。",
@@ -1059,29 +2217,68 @@
         "不臆造 Wi-Fi 寄存器、固件命令或射频参数。"
       ],
       "blocks_flash": true,
-      "depends_on": ["contract.schema"],
+      "depends_on": [
+        "contract.schema"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 Wi-Fi 芯片、总线、固件接口和射频证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 Wi-Fi 芯片、总线、固件接口和射频证据缺失。"
+        }
       ]
     },
     {
       "id": "nand.model",
       "title": "NAND 坏块与 ECC 模型",
       "status": "planned",
-      "profile": ["recovery"],
+      "profile": [
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/include/nand.h", "firmware/src/nand.c"],
-        "emulator": ["emulator/em10/nand.py"],
+        "firmware": [
+          "firmware/include/nand.h",
+          "firmware/src/nand.c"
+        ],
+        "emulator": [
+          "emulator/em10/nand.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-recovery", "emulator-recovery"],
+      "build_targets": [
+        "firmware-recovery",
+        "emulator-recovery"
+      ],
       "tests": [
-        {"id": "test:recovery:nand-model", "kind": "unit", "path": "tests/test_nand.py", "case": "NandTests.test_bad_blocks_and_ecc", "state": "planned"},
-        {"id": "test:recovery:nand-power-loss", "kind": "unit", "path": "tests/test_nand.py", "case": "NandTests.test_power_loss", "state": "planned"}
+        {
+          "id": "test:recovery:nand-model",
+          "kind": "unit",
+          "path": "tests/test_nand.py",
+          "case": "NandTests.test_bad_blocks_and_ecc",
+          "state": "planned"
+        },
+        {
+          "id": "test:recovery:nand-power-loss",
+          "kind": "unit",
+          "path": "tests/test_nand.py",
+          "case": "NandTests.test_power_loss",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:nand:model-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "实机研究版", "state": "present", "summary": "NAND 更新和存储规范闭环后才考虑实机验证。"},
-        {"id": "evidence:nand:model-report", "kind": "test-report", "state": "missing", "summary": "NAND 坏块、ECC 和掉电模型报告尚未生成。"}
+        {
+          "id": "evidence:nand:model-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "实机研究版",
+          "state": "present",
+          "summary": "NAND 更新和存储规范闭环后才考虑实机验证。"
+        },
+        {
+          "id": "evidence:nand:model-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "NAND 坏块、ECC 和掉电模型报告尚未生成。"
+        }
       ],
       "acceptance": [
         "NAND 读写、坏块和 ECC 错误可确定性注入。",
@@ -1089,24 +2286,55 @@
         "模型与真实控制器接口分离。"
       ],
       "blocks_flash": true,
-      "depends_on": ["storage.block-device"]
+      "depends_on": [
+        "storage.block-device"
+      ]
     },
     {
       "id": "nand.controller",
       "title": "真实 NAND 控制器驱动接口",
       "status": "blocked",
-      "profile": ["recovery", "hardware"],
+      "profile": [
+        "recovery",
+        "hardware"
+      ],
       "modules": {
-        "firmware": ["firmware/include/nand_controller.h", "firmware/src/nand_controller.c"],
-        "emulator": ["emulator/em10/nand.py"],
+        "firmware": [
+          "firmware/include/nand_controller.h",
+          "firmware/src/nand_controller.c"
+        ],
+        "emulator": [
+          "emulator/em10/nand.py"
+        ],
         "protocol": []
       },
-      "build_targets": ["firmware-hardware", "emulator-hardware", "firmware-recovery"],
+      "build_targets": [
+        "firmware-hardware",
+        "emulator-hardware",
+        "firmware-recovery"
+      ],
       "tests": [
-        {"id": "test:hardware:nand-blocked", "kind": "unit", "path": "tests/test_hardware_drivers.py", "case": "HardwareDriverTests.test_nand_controller_evidence_missing", "state": "planned"}
+        {
+          "id": "test:hardware:nand-blocked",
+          "kind": "unit",
+          "path": "tests/test_hardware_drivers.py",
+          "case": "HardwareDriverTests.test_nand_controller_evidence_missing",
+          "state": "present"
+        }
       ],
       "evidence": [
-        {"id": "evidence:nand-controller:hardware", "kind": "hardware-evidence", "state": "missing", "summary": "缺少 NAND 控制器、时序、ECC 和坏块管理证据。", "requirements": ["控制器寄存器与命令时序", "NAND 器件型号和页/块参数", "ECC 算法、坏块管理和读回证据", "供电、引脚和受控实机记录"]}
+        {
+          "id": "evidence:nand-controller:hardware",
+          "kind": "hardware-evidence",
+          "state": "missing",
+          "summary": "缺少 NAND 控制器、时序、ECC 和坏块管理证据。",
+          "requirements": [
+            "控制器寄存器与命令时序",
+            "NAND 器件型号和页/块参数",
+            "ECC 算法、坏块管理和读回证据",
+            "供电、引脚和受控实机记录"
+          ]
+        }
       ],
       "acceptance": [
         "驱动接口与 NAND 模型解耦。",
@@ -1114,28 +2342,64 @@
         "未取得证据前不访问真实 NAND 寄存器。"
       ],
       "blocks_flash": true,
-      "depends_on": ["nand.model"],
+      "depends_on": [
+        "nand.model"
+      ],
       "blockers": [
-        {"code": "evidence-missing", "detail": "真实 NAND 控制器、器件参数、ECC 和时序证据缺失。"}
+        {
+          "code": "evidence-missing",
+          "detail": "真实 NAND 控制器、器件参数、ECC 和时序证据缺失。"
+        }
       ]
     },
     {
       "id": "recovery.ab",
       "title": "A/B 槽与启动计数",
       "status": "planned",
-      "profile": ["recovery"],
+      "profile": [
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/include/recovery.h", "firmware/src/recovery.c"],
-        "emulator": ["emulator/em10/recovery.py"],
-        "protocol": ["protocol/candidate.py"]
+        "firmware": [
+          "firmware/include/recovery.h",
+          "firmware/src/recovery.c"
+        ],
+        "emulator": [
+          "emulator/em10/recovery.py"
+        ],
+        "protocol": [
+          "protocol/candidate.py"
+        ]
       },
-      "build_targets": ["firmware-recovery", "emulator-recovery", "candidate-package"],
+      "build_targets": [
+        "firmware-recovery",
+        "emulator-recovery",
+        "candidate-package"
+      ],
       "tests": [
-        {"id": "test:recovery:ab", "kind": "unit", "path": "tests/test_recovery.py", "case": "RecoveryTests.test_ab_slots_and_boot_count", "state": "planned"}
+        {
+          "id": "test:recovery:ab",
+          "kind": "unit",
+          "path": "tests/test_recovery.py",
+          "case": "RecoveryTests.test_ab_slots_and_boot_count",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:recovery:ab-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "实机研究版", "state": "present", "summary": "恢复路径和 NAND 更新闭环是实机研究前置条件。"},
-        {"id": "evidence:recovery:ab-report", "kind": "test-report", "state": "missing", "summary": "A/B 槽和启动计数报告尚未生成。"}
+        {
+          "id": "evidence:recovery:ab-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "实机研究版",
+          "state": "present",
+          "summary": "恢复路径和 NAND 更新闭环是实机研究前置条件。"
+        },
+        {
+          "id": "evidence:recovery:ab-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "A/B 槽和启动计数报告尚未生成。"
+        }
       ],
       "acceptance": [
         "A/B 槽选择、启动计数和尝试回退确定。",
@@ -1143,25 +2407,57 @@
         "安装仿真不修改真实设备。"
       ],
       "blocks_flash": true,
-      "depends_on": ["nand.model"]
+      "depends_on": [
+        "nand.model"
+      ]
     },
     {
       "id": "recovery.journal",
       "title": "恢复 journal 与掉电恢复",
       "status": "planned",
-      "profile": ["recovery"],
+      "profile": [
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/src/recovery.c"],
-        "emulator": ["emulator/em10/recovery.py"],
-        "protocol": ["protocol/candidate.py"]
+        "firmware": [
+          "firmware/src/recovery.c"
+        ],
+        "emulator": [
+          "emulator/em10/recovery.py"
+        ],
+        "protocol": [
+          "protocol/candidate.py"
+        ]
       },
-      "build_targets": ["firmware-recovery", "emulator-recovery", "candidate-package"],
+      "build_targets": [
+        "firmware-recovery",
+        "emulator-recovery",
+        "candidate-package"
+      ],
       "tests": [
-        {"id": "test:recovery:journal", "kind": "unit", "path": "tests/test_recovery.py", "case": "RecoveryTests.test_journal_power_loss", "state": "planned"}
+        {
+          "id": "test:recovery:journal",
+          "kind": "unit",
+          "path": "tests/test_recovery.py",
+          "case": "RecoveryTests.test_journal_power_loss",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:recovery:journal-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "实机研究版", "state": "present", "summary": "恢复路径闭环是实机研究前置条件。"},
-        {"id": "evidence:recovery:journal-report", "kind": "test-report", "state": "missing", "summary": "journal 和掉电恢复报告尚未生成。"}
+        {
+          "id": "evidence:recovery:journal-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "实机研究版",
+          "state": "present",
+          "summary": "恢复路径闭环是实机研究前置条件。"
+        },
+        {
+          "id": "evidence:recovery:journal-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "journal 和掉电恢复报告尚未生成。"
+        }
       ],
       "acceptance": [
         "journal 记录安装阶段和校验状态。",
@@ -1169,25 +2465,57 @@
         "损坏 journal 具有明确失败行为。"
       ],
       "blocks_flash": true,
-      "depends_on": ["recovery.ab"]
+      "depends_on": [
+        "recovery.ab"
+      ]
     },
     {
       "id": "recovery.rollback",
       "title": "回滚与读回校验",
       "status": "planned",
-      "profile": ["recovery"],
+      "profile": [
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/src/recovery.c"],
-        "emulator": ["emulator/em10/recovery.py"],
-        "protocol": ["protocol/candidate.py"]
+        "firmware": [
+          "firmware/src/recovery.c"
+        ],
+        "emulator": [
+          "emulator/em10/recovery.py"
+        ],
+        "protocol": [
+          "protocol/candidate.py"
+        ]
       },
-      "build_targets": ["firmware-recovery", "emulator-recovery", "candidate-package"],
+      "build_targets": [
+        "firmware-recovery",
+        "emulator-recovery",
+        "candidate-package"
+      ],
       "tests": [
-        {"id": "test:recovery:rollback", "kind": "unit", "path": "tests/test_recovery.py", "case": "RecoveryTests.test_rollback_and_readback", "state": "planned"}
+        {
+          "id": "test:recovery:rollback",
+          "kind": "unit",
+          "path": "tests/test_recovery.py",
+          "case": "RecoveryTests.test_rollback_and_readback",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:recovery:rollback-plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "实机研究版", "state": "present", "summary": "恢复路径闭环是实机研究前置条件。"},
-        {"id": "evidence:recovery:rollback-report", "kind": "test-report", "state": "missing", "summary": "回滚和读回校验报告尚未生成。"}
+        {
+          "id": "evidence:recovery:rollback-plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "实机研究版",
+          "state": "present",
+          "summary": "恢复路径闭环是实机研究前置条件。"
+        },
+        {
+          "id": "evidence:recovery:rollback-report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "回滚和读回校验报告尚未生成。"
+        }
       ],
       "acceptance": [
         "候选包验证失败时可回滚到上一槽。",
@@ -1195,26 +2523,64 @@
         "回滚失败不会报告成功。"
       ],
       "blocks_flash": true,
-      "depends_on": ["recovery.journal"]
+      "depends_on": [
+        "recovery.journal"
+      ]
     },
     {
       "id": "candidate.package",
       "title": "未验证恢复候选包",
       "status": "planned",
-      "profile": ["recovery"],
+      "profile": [
+        "recovery"
+      ],
       "modules": {
-        "firmware": ["firmware/src/recovery.c"],
-        "emulator": ["emulator/em10/recovery.py"],
-        "protocol": ["protocol/candidate.py"]
+        "firmware": [
+          "firmware/src/recovery.c"
+        ],
+        "emulator": [
+          "emulator/em10/recovery.py"
+        ],
+        "protocol": [
+          "protocol/candidate.py"
+        ]
       },
-      "build_targets": ["candidate-package", "firmware-recovery", "emulator-recovery"],
+      "build_targets": [
+        "candidate-package",
+        "firmware-recovery",
+        "emulator-recovery"
+      ],
       "tests": [
-        {"id": "test:candidate:package", "kind": "unit", "path": "tests/test_candidate.py", "case": "CandidateTests.test_unverified_package", "state": "planned"},
-        {"id": "test:candidate:digests", "kind": "unit", "path": "tests/test_candidate.py", "case": "CandidateTests.test_digests_and_compatibility", "state": "planned"}
+        {
+          "id": "test:candidate:package",
+          "kind": "unit",
+          "path": "tests/test_candidate.py",
+          "case": "CandidateTests.test_unverified_package",
+          "state": "planned"
+        },
+        {
+          "id": "test:candidate:digests",
+          "kind": "unit",
+          "path": "tests/test_candidate.py",
+          "case": "CandidateTests.test_digests_and_compatibility",
+          "state": "planned"
+        }
       ],
       "evidence": [
-        {"id": "evidence:candidate:plan", "kind": "scope", "path": "docs/roadmap.md", "anchor": "实机研究版", "state": "present", "summary": "恢复和存储闭环后才考虑受控实机验证。"},
-        {"id": "evidence:candidate:report", "kind": "test-report", "state": "missing", "summary": "候选包格式、摘要和兼容性报告尚未生成。"}
+        {
+          "id": "evidence:candidate:plan",
+          "kind": "scope",
+          "path": "docs/roadmap.md",
+          "anchor": "实机研究版",
+          "state": "present",
+          "summary": "恢复和存储闭环后才考虑受控实机验证。"
+        },
+        {
+          "id": "evidence:candidate:report",
+          "kind": "test-report",
+          "state": "missing",
+          "summary": "候选包格式、摘要和兼容性报告尚未生成。"
+        }
       ],
       "acceptance": [
         "候选包包含板卡、槽位、摘要、安装状态和兼容性。",
@@ -1222,7 +2588,11 @@
         "不执行刷写，不修改真实设备。"
       ],
       "blocks_flash": true,
-      "depends_on": ["recovery.ab", "recovery.journal", "recovery.rollback"]
+      "depends_on": [
+        "recovery.ab",
+        "recovery.journal",
+        "recovery.rollback"
+      ]
     }
   ]
 }

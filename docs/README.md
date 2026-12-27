@@ -10,6 +10,7 @@
 | [Core 运行契约](core-runtime.md) | 启动、复位、异常上下文、mailbox 和三核软件模型 |
 | [相机运行模拟](camera-simulation.md) | 相机设备模型、场景、寄存器与输出 |
 | [存储、文本与拍摄文件](storage.md) | 块设备、SD 模型、FAT32、项目字体和拍摄读回 |
+| [Hardware 驱动证据](hardware-evidence.md) | SD、传感器、ISP、AF、JPEG、镜头、USB、Wi-Fi 和 NAND 的证据边界 |
 | [中断与定时器](interrupts.md) | IVAR、GxICR、Timer1、ISR 和 rti |
 | [CI 检查与发布](ci-release.md) | GitHub 与 CNB 推送检查和标签发布流程 |
 | [路线](roadmap.md) | 0.0.1-dev、0.0.2-dev 及后续版本目标 |

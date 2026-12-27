@@ -1,3 +1,4 @@
+#include "hardware_internal.h"
 #include "sd_controller.h"
 
 static block_device_result sd_read(void *context, uint32_t sector,
@@ -21,7 +22,7 @@ static block_device_result sd_write(void *context, uint32_t sector,
 }
 
 static block_device_result sd_erase(void *context, uint32_t sector,
-                                    size_t sector_count)
+                                   size_t sector_count)
 {
     (void)context;
     (void)sector;
@@ -63,4 +64,40 @@ block_device_status sd_controller_init(block_device *device)
     device->flush = sd_flush;
     device->status = sd_status;
     return BLOCK_DEVICE_EVIDENCE_MISSING;
+}
+
+static const char *blocker(void)
+{
+    return "SD controller registers, timing and electrical evidence are missing";
+}
+
+hw_status_t hw_sd_open(hw_block_caps_t *caps)
+{
+    if (caps == NULL) {
+        return HW_ERR_INVAL;
+    }
+    return hw_blocked(HW_DRIVER_SD, blocker());
+}
+
+hw_status_t hw_sd_read(uint64_t lba, void *buffer, uint32_t sectors)
+{
+    if (buffer == NULL || sectors == 0u) {
+        return HW_ERR_INVAL;
+    }
+    (void)lba;
+    return hw_blocked(HW_DRIVER_SD, blocker());
+}
+
+hw_status_t hw_sd_write(uint64_t lba, const void *buffer, uint32_t sectors)
+{
+    if (buffer == NULL || sectors == 0u) {
+        return HW_ERR_INVAL;
+    }
+    (void)lba;
+    return hw_blocked(HW_DRIVER_SD, blocker());
+}
+
+hw_status_t hw_sd_flush(void)
+{
+    return hw_blocked(HW_DRIVER_SD, blocker());
 }
