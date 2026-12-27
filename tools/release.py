@@ -79,7 +79,7 @@ def _release_notes() -> str:
             "",
             f"- {CONTRACT['release_policy']['reason']}",
             "- 真实传感器、ISP、AF、JPEG、镜头、USB、Wi-Fi、SD/NAND 控制器和次级核释放继续 blocked。",
-            "- 恢复流与 candidate 包仅保留能力契约和 target 接口，不包含其内部格式实现。",
+            "- 恢复流与 candidate 包为确定性软件模型，未验证真实 NAND、启动链或掉电恢复。",
             "- 不包含原厂固件、资源、转储或反汇编正文。",
             "",
         ]
