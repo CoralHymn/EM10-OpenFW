@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import shlex
 import unittest
+from pathlib import Path
 
 from tools.build import CONTRACT, PROFILE_VERSIONS, ROOT, profile_artifacts
 from tools.capabilities import existing_build_targets, unverified_capabilities
-from tools.release import _release_notes
+from tools.release import _asset_name, _release_notes
 
 
 class IntegrationToolsTests(unittest.TestCase):
@@ -51,6 +52,14 @@ class IntegrationToolsTests(unittest.TestCase):
                 "build/candidate/WARNING.txt",
             },
         )
+
+    def test_release_asset_names_are_unique(self) -> None:
+        names = [
+            _asset_name(Path(name).relative_to("build"))
+            for _identifier, target in existing_build_targets(CONTRACT)
+            for name in target["outputs"]
+        ]
+        self.assertEqual(len(names), len(set(names)))
 
 
 if __name__ == "__main__":

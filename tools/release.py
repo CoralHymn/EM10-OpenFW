@@ -51,6 +51,12 @@ def _verification_steps() -> list[str]:
     return ["unit-tests", *[identifier for identifier, _target in existing_build_targets(CONTRACT)], "audit"]
 
 
+def _asset_name(relative: Path) -> str:
+    if relative.parent == Path("."):
+        return relative.name
+    return "-".join((*relative.parent.parts, relative.name))
+
+
 def _release_notes() -> str:
     verified = [
         capability
@@ -120,10 +126,10 @@ def release(expected_tag: str | None = None, verification_path: Path | None = No
         for name in target["outputs"]:
             source = ROOT / name
             relative = source.relative_to(build_root)
-            destination = output / relative
-            destination.parent.mkdir(parents=True, exist_ok=True)
+            asset_name = _asset_name(relative)
+            destination = output / asset_name
             shutil.copy2(source, destination)
-            packaged.add(relative.as_posix())
+            packaged.add(asset_name)
     for name in ("verification-all.json", "audit.json"):
         shutil.copy2(build_root / name, output / name)
         packaged.add(name)
@@ -146,7 +152,7 @@ def release(expected_tag: str | None = None, verification_path: Path | None = No
         packaged_summary = dict(summary)
         report = packaged_summary.get("report")
         if isinstance(report, str) and report.startswith("build/"):
-            packaged_summary["report"] = report.removeprefix("build/")
+            packaged_summary["report"] = _asset_name(Path(report.removeprefix("build/")))
         profiles[profile] = packaged_summary
 
     manifest = json.loads((build_root / "manifest.json").read_text(encoding="utf-8"))
@@ -158,8 +164,8 @@ def release(expected_tag: str | None = None, verification_path: Path | None = No
     candidate = CONTRACT["build_targets"]["candidate-package"]
     manifest["candidate_package"] = {
         "state": candidate["state"],
-        "outputs": candidate["outputs"],
-        "format_implemented": False,
+        "outputs": [_asset_name(Path(name).relative_to("build")) for name in candidate["outputs"]],
+        "format_implemented": True,
     }
     (output / "release-manifest.json").write_text(
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
